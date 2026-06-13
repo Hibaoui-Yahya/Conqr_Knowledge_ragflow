@@ -1,6 +1,6 @@
-# RAGFlow engine clone — separate git repo (the headless engine, consumed over HTTP).
-# Not vendored here; CI wires it as a submodule/checkout. See conqr-knowledge.yml.
-ragflow/
+# RAGFlow engine is a Git SUBMODULE (gitlink tracked here; its file contents live in
+# the ragflow repo, NOT vendored). Do NOT add `ragflow/` here — that would ignore the
+# submodule gitlink. The submodule's own venvs/caches are handled by ragflow's .gitignore.
 
 # Python
 **/__pycache__/

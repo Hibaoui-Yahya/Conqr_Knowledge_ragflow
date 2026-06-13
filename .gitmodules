@@ -1,0 +1,8 @@
+# RAGFlow engine, pinned as a submodule to the conqrai/sprint-2 commit (794ddb9).
+# TODO: replace the placeholder url below with the real ConqrAI ragflow fork URL, then:
+#   git config -f .gitmodules submodule.ragflow.url <FORK_URL>
+#   git submodule sync ragflow && git add .gitmodules && git commit -m "Set ragflow submodule url"
+[submodule "ragflow"]
+	path = ragflow
+	url = https://example.invalid/conqrai/ragflow.git
+	branch = conqrai/sprint-2

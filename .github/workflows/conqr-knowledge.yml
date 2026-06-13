@@ -1,9 +1,9 @@
 name: conqr-knowledge
 
-# Offline gates run on every push/PR. The ragflow-dependent jobs need the engine
-# repo present at ./ragflow — it is a SEPARATE git repo (not vendored here). Wire it
-# as a submodule or add a checkout step (placeholders marked below) before enabling
-# those jobs in CI. The integration-live-baseline job is manual / self-hosted only.
+# The RAGFlow engine is a Git submodule at ./ragflow (pinned to conqrai/sprint-2).
+# Every checkout pulls it via `submodules: recursive`. For a PRIVATE ragflow fork,
+# the default GITHUB_TOKEN cannot read it — set `token:` to a PAT/deploy key with
+# access, or use SSH. The integration-live-baseline job is manual / self-hosted only.
 
 on:
   push:
@@ -12,11 +12,13 @@ on:
   workflow_dispatch:
 
 jobs:
-  # 1) Pure-offline product-layer gate. Self-contained: only needs conqr_knowledge/.
+  # 1) Pure-offline product-layer gate. Only needs conqr_knowledge/ (no engine).
   conqr-knowledge-unit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Install uv
         uses: astral-sh/setup-uv@v3
       - name: Install conqr_knowledge[dev]
@@ -35,9 +37,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # The dataset + dry-run validator live in the ragflow engine repo. Wire ./ragflow:
-      # - uses: actions/checkout@v4
-      #   with: { repository: <org>/ragflow, ref: conqrai/sprint-2, path: ragflow }
+        with:
+          submodules: recursive
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -55,12 +56,13 @@ jobs:
           if [ -n "$bad" ]; then echo "Possible real PII (non-allowlisted email):"; echo "$bad"; exit 1; fi
           echo "PII heuristic OK (no non-synthetic emails)."
 
-  # 3) RAGFlow engine gates (Sprint 1 baseline). Needs ./ragflow (submodule/checkout).
+  # 3) RAGFlow engine gates (Sprint 1 baseline). Uses the ./ragflow submodule.
   ragflow-core-gates:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # + checkout ragflow at ./ragflow (see note above)
+        with:
+          submodules: recursive
       - name: Install uv
         uses: astral-sh/setup-uv@v3
       - name: Backend install (frozen, offline-of-gitee)
@@ -78,7 +80,8 @@ jobs:
     runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
-      # + checkout ragflow at ./ragflow (see note above)
+        with:
+          submodules: recursive
       - name: Install uv
         uses: astral-sh/setup-uv@v3
       - name: Install conqr_knowledge[dev,gateway]
