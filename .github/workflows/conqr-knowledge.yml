@@ -1,0 +1,108 @@
+name: conqr-knowledge
+
+# Offline gates run on every push/PR. The ragflow-dependent jobs need the engine
+# repo present at ./ragflow — it is a SEPARATE git repo (not vendored here). Wire it
+# as a submodule or add a checkout step (placeholders marked below) before enabling
+# those jobs in CI. The integration-live-baseline job is manual / self-hosted only.
+
+on:
+  push:
+    branches: ["conqrai/**", "main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # 1) Pure-offline product-layer gate. Self-contained: only needs conqr_knowledge/.
+  conqr-knowledge-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+      - name: Install conqr_knowledge[dev]
+        run: |
+          uv venv --python 3.11 conqr_knowledge/.venv
+          uv pip install --python conqr_knowledge/.venv -e "conqr_knowledge[dev]"
+      - name: ruff check
+        run: conqr_knowledge/.venv/bin/ruff check conqr_knowledge
+      - name: ruff format --check
+        run: conqr_knowledge/.venv/bin/ruff format --check conqr_knowledge
+      - name: pytest (offline; excludes integration + leakage)
+        run: conqr_knowledge/.venv/bin/python -m pytest conqr_knowledge -m "not integration and not leakage" -q
+
+  # 2) Eval dataset structural validation: 43 cases, valid enums, and a PII heuristic.
+  eval-dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The dataset + dry-run validator live in the ragflow engine repo. Wire ./ragflow:
+      # - uses: actions/checkout@v4
+      #   with: { repository: <org>/ragflow, ref: conqrai/sprint-2, path: ragflow }
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dry-run validate (structure + enums + exactly 43 cases)
+        run: |
+          python ragflow/test/data/conqrai_eval/seed_conqrai_eval.py --tenant-id x --user-id y --dry-run | tee dryrun.txt
+          grep -q "Loaded 43 cases" dryrun.txt
+          grep -q "Dry run OK" dryrun.txt
+      - name: No-real-PII heuristic (emails must be synthetic/allowlisted domains)
+        run: |
+          bad=$(grep -oraE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' \
+                  ragflow/test/data/conqrai_eval/conqrai_retrieval_eval.json \
+                | grep -ivE '@(example\.(com|org|net)|conqrai\.com)$|\.example\.com$' || true)
+          if [ -n "$bad" ]; then echo "Possible real PII (non-allowlisted email):"; echo "$bad"; exit 1; fi
+          echo "PII heuristic OK (no non-synthetic emails)."
+
+  # 3) RAGFlow engine gates (Sprint 1 baseline). Needs ./ragflow (submodule/checkout).
+  ragflow-core-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # + checkout ragflow at ./ragflow (see note above)
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+      - name: Backend install (frozen, offline-of-gitee)
+        run: cd ragflow && uv sync --frozen --python 3.13
+      - name: ruff check (ragflow)
+        run: cd ragflow && uv run ruff check
+      - name: Frontend build
+        run: cd ragflow/web && npm ci && npm run build
+      # NOTE: full FE type-check/lint is intentionally NOT enforced — the upstream repo
+      # has known pre-existing, unrelated tsc/eslint debt (see SPRINT_1_RESULTS_CONQRAI.md).
+
+  # 4) Live leakage + baseline. MANUAL / self-hosted only. Linux 16 GB+ RAM, full stack.
+  integration-live-baseline:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - uses: actions/checkout@v4
+      # + checkout ragflow at ./ragflow (see note above)
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+      - name: Install conqr_knowledge[dev,gateway]
+        run: |
+          uv venv --python 3.11 conqr_knowledge/.venv
+          uv pip install --python conqr_knowledge/.venv -e "conqr_knowledge[dev,gateway]"
+      - name: Start RAGFlow stack
+        run: docker compose -f ragflow/docker/docker-compose.yml up -d
+      - name: Seed synthetic eval corpus + map placeholder IDs (Gateway-validated metadata)
+        run: |
+          conqr_knowledge/.venv/bin/python scripts/seed_conqr_eval_corpus.py \
+            --base-url http://localhost:9380 --api-token "${{ secrets.RAGFLOW_API_TOKEN }}" \
+            --kb-name conqrai-eval-corpus \
+            --map-out ragflow/test/data/conqrai_eval/id_map.json
+      - name: Leakage tests (BLOCKING — must return 0 cross-boundary results)
+        run: conqr_knowledge/.venv/bin/python -m pytest conqr_knowledge -m leakage -q
+      - name: Baseline harness -> BASELINE_REPORT.md (real measured numbers)
+        run: |
+          conqr_knowledge/.venv/bin/python -m conqr_knowledge.eval.run_baseline \
+            --base-url http://localhost:9380 --api-token "${{ secrets.RAGFLOW_API_TOKEN }}" \
+            --dataset-ids "${{ secrets.RAGFLOW_KB_ID }}" \
+            --report ragflow/test/data/conqrai_eval/BASELINE_REPORT.md
+      - name: Upload baseline report
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-report
+          path: ragflow/test/data/conqrai_eval/BASELINE_REPORT.md
