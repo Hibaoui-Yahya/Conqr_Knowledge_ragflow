@@ -22,6 +22,11 @@ python -m conqr_knowledge.eval.run_baseline \
 ```
 First map the placeholder `relevant_chunk_ids` in the dataset to the real seeded chunk ids, and seed team-/workspace-visible positive content with the canonical eval `team`/`workspace` (defaults `eval_team`/`eval_ws`) so it is reachable.
 
+### Live-baseline preflight (verify these two on the stack before trusting numbers)
+Both are untestable offline and assumed by the code; confirm on the live stack:
+1. **Metadata write verb — PATCH vs PUT.** `gateway/ragflow_client.py:set_doc_metadata` issues `PATCH /api/v1/datasets/{id}/documents/{doc_id}` with `{"meta_fields": ...}` (matches the verified `document_api.py` route), but `http_api_reference.md` documents `PUT` for "Update document". If the live stack rejects PATCH, switch the verb in `set_doc_metadata` (the seed script applies metadata through this same path).
+2. **Chunk-ID pagination.** `scripts/seed_conqr_eval_corpus.py:RagflowAdmin.list_chunks` requests `page_size=1000` once. If a seeded doc produces more chunks than one page, paginate (loop `page`) so every placeholder `relevant_chunk_id` maps to a real chunk id — otherwise recall is understated for multi-chunk docs.
+
 ## Run the offline subset (works on the Windows dev host)
 ```bash
 cd conqr_knowledge
