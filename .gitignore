@@ -1,0 +1,20 @@
+# RAGFlow engine clone — separate git repo (the headless engine, consumed over HTTP).
+# Not vendored here; CI wires it as a submodule/checkout. See conqr-knowledge.yml.
+ragflow/
+
+# Python
+**/__pycache__/
+*.py[cod]
+**/.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Local agent / editor state
+.claude/
+
+# OS
+Thumbs.db
+.DS_Store
