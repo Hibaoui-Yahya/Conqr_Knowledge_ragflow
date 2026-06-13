@@ -15,6 +15,10 @@ dist/
 # Local agent / editor state
 .claude/
 
+# Generated id-map artifacts from the seed corpus script (output, not source)
+scripts/eval_id_map.json
+ragflow/test/data/conqrai_eval/id_map.json
+
 # OS
 Thumbs.db
 .DS_Store
