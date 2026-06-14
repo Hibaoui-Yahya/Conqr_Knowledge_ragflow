@@ -71,14 +71,15 @@ def build_mcp_server(gateway: GatewayMCP | None = None, *, default_token: str | 
         source_type: list[str] | None = None,
         tags: list[str] | None = None,
         top_k: int = 10,
-        similarity_threshold: float = 0.2,
+        similarity_threshold: float = 0.30,
         vector_similarity_weight: float = 0.3,
     ) -> dict:
         """Retrieve tenant-isolated, filtered, cited knowledge through the Conqr
         Knowledge Gateway. The caller's tenant, visibility and sensitivity scope
         are derived from its authenticated identity and cannot be set here.
-        Returns {status, total, results[], citations[]}; status
-        'insufficient_evidence' means answer that no grounded evidence was found.
+        Returns {status, total, answerable, results[], citations[]}; status
+        'insufficient_evidence' means the retrieved evidence does not answer the
+        question (or none was found) — answer that you don't have enough information.
         """
         token = _token_from_context(mcp, default_token)
         try:

@@ -3,9 +3,10 @@ builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
 [deploy]
-# Readiness probe: 200 only when MySQL, Redis, doc engine and object storage are
-# all reachable (ConqrAI fork endpoint). Gates traffic cutover on redeploy.
-healthcheckPath = "/v1/health/ready"
+# Stock RAGFlow v0.26.0 health route (verified live; deps db/doc_engine/redis/
+# storage reported). The fork-only /v1/health/ready does not exist on the stock
+# image. Gates traffic cutover on redeploy.
+healthcheckPath = "/v1/system/healthz"
 healthcheckTimeout = 300
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 10

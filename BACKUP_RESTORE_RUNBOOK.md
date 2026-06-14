@@ -23,7 +23,7 @@ restored. Do not claim DR readiness until the drill below has succeeded.
 | Store | Method | Cadence | Retention |
 |---|---|---|---|
 | MySQL | Railway managed snapshot + **`mysqldump` cron** to external store (app-consistent) | snapshot daily; dump every 6 h | 30 d |
-| Object store | **Backblaze B2 Object Lock / versioning + lifecycle rules** (B2-native; no Railway volume to snapshot). **Separate bucket per env** (`conqrai-knowledge-prod-staging` ≠ `conqrai-knowledge-prod`) so a staging restore/hard-delete drill can never touch production objects. | continuous (versioning) | 30–90 d |
+| Object store | **Backblaze B2 Object Lock / versioning + lifecycle rules** (B2-native; no Railway volume to snapshot). **Separate bucket per env** (production = `ConqrKnowledge` @ us-east-005; staging = its own bucket) so a staging restore/hard-delete drill can never touch production objects. | continuous (versioning) | 30–90 d |
 | Elasticsearch | Railway **volume backup** (incremental CoW) + documented reindex path | daily | 14 d |
 | Redis | volume backup (AOF) | daily | 7 d |
 

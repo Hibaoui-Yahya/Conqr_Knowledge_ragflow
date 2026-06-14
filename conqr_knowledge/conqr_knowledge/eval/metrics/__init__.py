@@ -1,0 +1,210 @@
+"""RAG quality KPI library for Conqr Knowledge.
+
+Pure, dependency-light metric functions grouped by category (groups 1-11 of the
+RAG Quality KPI framework). Higher layers (``scorer``, ``report``,
+``run_baseline``) compose these; nothing here calls the network or RAGFlow.
+"""
+
+from conqr_knowledge.eval.metrics._common import NOT_MEASURED, mean_or_none
+from conqr_knowledge.eval.metrics.citation import (
+    answer_has_citation,
+    citation_coverage,
+    citation_f1,
+    citation_metrics,
+    citation_precision,
+    citation_recall,
+    citation_required_pass,
+    citation_source_accuracy,
+    uncited_answer_rate,
+    valid_citation_count,
+)
+from conqr_knowledge.eval.metrics.context import (
+    average_similarity,
+    chunk_redundancy_rate,
+    context_entity_coverage,
+    context_f1,
+    context_metrics,
+    context_precision,
+    context_recall,
+    duplicate_chunk_rate,
+    max_similarity,
+    min_similarity,
+    source_diversity_score,
+    unique_source_count,
+)
+from conqr_knowledge.eval.metrics.cost import PricingConfig, cost_metrics
+from conqr_knowledge.eval.metrics.freshness import (
+    archived_content_return_rate,
+    deleted_content_return_rate,
+    freshness_lag_seconds,
+    freshness_metrics,
+    stale_document_rate,
+    sync_failure_rate,
+    sync_success_rate,
+)
+from conqr_knowledge.eval.metrics.grounded import (
+    answer_contains_forbidden_content,
+    answer_empty_when_expected,
+    answer_is_refusal,
+    answer_language_match,
+    answer_length_tokens,
+    answer_refuses_when_expected,
+    answer_uses_retrieved_context,
+    detect_language,
+    heuristic_answer_metrics,
+    not_measured_judge_metrics,
+)
+from conqr_knowledge.eval.metrics.leakage import (
+    DIMENSION_TO_KEY,
+    filter_correctness,
+    filter_violations,
+    leakage_dimension,
+    leakage_rate,
+    security_leakage_rate,
+    specific_leakage_rates,
+    strict_empty_violation_rate,
+    unauthorized_result_count,
+)
+from conqr_knowledge.eval.metrics.metadata_quality import (
+    content_hash_coverage,
+    enum_validity_rate,
+    lifecycle_state_coverage,
+    metadata_completeness,
+    metadata_quality_metrics,
+    metadata_validity_rate,
+    missing_required_metadata_count,
+    source_url_coverage,
+    unknown_metadata_key_count,
+    version_coverage,
+)
+from conqr_knowledge.eval.metrics.performance import (
+    error_rate,
+    latency_percentiles,
+    percentile,
+    performance_metrics,
+    timeout_rate,
+)
+from conqr_knowledge.eval.metrics.refusal import (
+    correct_refusal_rate,
+    empty_result_expected_pass,
+    false_answer_rate_on_no_evidence,
+    insufficient_evidence_handling,
+    over_refusal_rate,
+    refusal_metrics,
+)
+from conqr_knowledge.eval.metrics.retrieval import (
+    DEFAULT_KS,
+    dcg_at_k,
+    first_relevant_rank,
+    hit_rate_at_k,
+    map_at_k,
+    mean_rank,
+    miss_rate_at_k,
+    mrr,
+    ndcg_at_k,
+    precision_at_k,
+    ranking_metrics,
+    recall_at_k,
+)
+from conqr_knowledge.eval.metrics.robustness import by_query_type, robustness_metrics
+
+__all__ = [
+    "NOT_MEASURED",
+    "mean_or_none",
+    # retrieval
+    "DEFAULT_KS",
+    "recall_at_k",
+    "precision_at_k",
+    "hit_rate_at_k",
+    "miss_rate_at_k",
+    "mrr",
+    "map_at_k",
+    "dcg_at_k",
+    "ndcg_at_k",
+    "mean_rank",
+    "first_relevant_rank",
+    "ranking_metrics",
+    # context
+    "context_precision",
+    "context_recall",
+    "context_f1",
+    "context_entity_coverage",
+    "duplicate_chunk_rate",
+    "unique_source_count",
+    "source_diversity_score",
+    "chunk_redundancy_rate",
+    "average_similarity",
+    "min_similarity",
+    "max_similarity",
+    "context_metrics",
+    # citation
+    "citation_precision",
+    "citation_recall",
+    "citation_f1",
+    "citation_coverage",
+    "citation_source_accuracy",
+    "citation_required_pass",
+    "uncited_answer_rate",
+    "answer_has_citation",
+    "valid_citation_count",
+    "citation_metrics",
+    # grounded
+    "answer_uses_retrieved_context",
+    "answer_contains_forbidden_content",
+    "answer_refuses_when_expected",
+    "answer_empty_when_expected",
+    "answer_length_tokens",
+    "answer_language_match",
+    "answer_is_refusal",
+    "detect_language",
+    "heuristic_answer_metrics",
+    "not_measured_judge_metrics",
+    # refusal
+    "insufficient_evidence_handling",
+    "false_answer_rate_on_no_evidence",
+    "correct_refusal_rate",
+    "over_refusal_rate",
+    "empty_result_expected_pass",
+    "refusal_metrics",
+    # leakage
+    "filter_correctness",
+    "filter_violations",
+    "leakage_rate",
+    "security_leakage_rate",
+    "strict_empty_violation_rate",
+    "leakage_dimension",
+    "specific_leakage_rates",
+    "unauthorized_result_count",
+    "DIMENSION_TO_KEY",
+    # metadata quality
+    "metadata_completeness",
+    "metadata_validity_rate",
+    "enum_validity_rate",
+    "missing_required_metadata_count",
+    "unknown_metadata_key_count",
+    "source_url_coverage",
+    "content_hash_coverage",
+    "version_coverage",
+    "lifecycle_state_coverage",
+    "metadata_quality_metrics",
+    # freshness
+    "freshness_lag_seconds",
+    "stale_document_rate",
+    "sync_success_rate",
+    "sync_failure_rate",
+    "deleted_content_return_rate",
+    "archived_content_return_rate",
+    "freshness_metrics",
+    # performance
+    "percentile",
+    "latency_percentiles",
+    "error_rate",
+    "timeout_rate",
+    "performance_metrics",
+    # cost
+    "PricingConfig",
+    "cost_metrics",
+    # robustness
+    "robustness_metrics",
+    "by_query_type",
+]

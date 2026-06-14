@@ -32,6 +32,8 @@ ragflow/test/data/conqrai_eval/id_map.json
 *.secret
 *.pem
 *.key
+# Railway provisioning secrets (datastore passwords + Backblaze keys) — generated locally.
+.railway.secrets.local
 
 # OS
 Thumbs.db

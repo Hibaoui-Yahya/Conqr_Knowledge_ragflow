@@ -99,3 +99,33 @@ def build_query_conditions(
 def to_metadata_condition(conditions: list[dict]) -> dict:
     """Wrap a flat condition list with a top-level AND (never OR at the top)."""
     return {"conditions": conditions, "logic": "and"}
+
+
+def _condition_matches(meta: dict, cond: dict) -> bool:
+    """True iff a chunk's metadata satisfies one `{name, comparison_operator, value}`.
+
+    Mirrors RAGFlow's flat metadata matching for the two operators the Gateway
+    emits (`=` and `in`). A missing field never matches (fail-closed).
+    """
+    actual = meta.get(cond["name"])
+    op, val = cond["comparison_operator"], cond["value"]
+    if op == "=":
+        return actual is not None and str(actual) == str(val)
+    if op == "in":
+        values = {str(v) for v in val}
+        if isinstance(actual, list):
+            return bool({str(a) for a in actual} & values)
+        return actual is not None and str(actual) in values
+    return False  # pragma: no cover - Gateway only emits = / in
+
+
+def chunk_satisfies_conditions(meta: dict, condition_sets: list[list[dict]]) -> bool:
+    """True iff `meta` satisfies AT LEAST ONE condition set (a disjunction of ANDs).
+
+    This is the exact authorization the Gateway would have permitted: a chunk is
+    authorized for a principal iff it would have matched one of the per-scope
+    retrieval calls. Used by the eval layer as an independent (defense-in-depth)
+    check that every returned chunk was genuinely authorized — the basis of the
+    security-leakage metric.
+    """
+    return any(all(_condition_matches(meta, cond) for cond in cset) for cset in condition_sets)

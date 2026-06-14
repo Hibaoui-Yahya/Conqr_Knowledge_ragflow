@@ -12,6 +12,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from conqr_knowledge.gateway.answerability import AnswerabilityConfig, is_answerable
 from conqr_knowledge.gateway.audit import AuditLogger
 from conqr_knowledge.gateway.auth import AuthError, StaticPrincipalResolver
 from conqr_knowledge.gateway.config import TenantNotConfigured, TenantRegistry
@@ -21,6 +22,10 @@ from conqr_knowledge.metadata.enums import ProductScope, SourceOwner, SourceType
 
 # How much chunk text to hand the agent for grounding (never the whole document).
 _CONTENT_PREVIEW_CHARS = 1200
+
+# Default retrieval precision for the agent path. 0.30 is the live-tuned best
+# (below it the engine returns a low-similarity noise floor). Agents may override.
+_DEFAULT_SIMILARITY_THRESHOLD = 0.30
 
 
 class RetrieveToolError(Exception):
@@ -76,9 +81,11 @@ class GatewayMCP:
         source_type: list[str] | None = None,
         tags: list[str] | None = None,
         top_k: int = 10,
-        similarity_threshold: float = 0.2,
+        similarity_threshold: float = _DEFAULT_SIMILARITY_THRESHOLD,
         vector_similarity_weight: float = 0.3,
         reranker: str | None = None,
+        apply_answerability: bool = True,
+        answerability_config: AnswerabilityConfig | None = None,
     ) -> dict[str, Any]:
         # 1) Authenticate. No anonymous access.
         try:
@@ -116,11 +123,24 @@ class GatewayMCP:
             principal, req, result_count=resp.total, chunks=resp.chunks, latency_ms=latency_ms, transport="mcp"
         )
 
-        status = "ok" if resp.total > 0 else "insufficient_evidence"
+        # 5) Answerability: chunks may be semantically near yet not answer the
+        #    question. When so, return insufficient_evidence so the agent refuses
+        #    rather than confidently citing non-answer-bearing text. Conservative:
+        #    answerable=True whenever it cannot tell, so genuine hits aren't refused.
+        if apply_answerability:
+            verdict = is_answerable(question, resp.chunks, config=answerability_config)
+            answerable = verdict.answerable
+            answerability_reason = verdict.reason
+        else:
+            answerable, answerability_reason = True, "not_checked"
+
+        status = "ok" if (resp.total > 0 and answerable) else "insufficient_evidence"
         return {
             "status": status,
             "total": resp.total,
             "tenant_id": principal.tenant_id,
+            "answerable": answerable,
+            "answerability_reason": answerability_reason,
             "results": [_result_row(c) for c in resp.chunks],
             "citations": [c.model_dump() for c in resp.citations],
             "guidance": (

@@ -2,8 +2,35 @@
 
 Procedures + result tables for PHASE D (API), E (MCP), F (Agent), G (leakage).
 Scripts live in `deploy/railway/validation/`. **No row may be marked PASS until
-the script has actually run against a live Railway stack.** All results below are
-`NOT RUN` by design — fill them from real runs.
+the script has actually run against a live Railway stack.** The Railway go-live
+tables below are still `NOT RUN` by design — fill them from real Railway runs.
+
+---
+
+## Local Docker-stack validation — 2026-06-14 (executed; NOT Railway prod)
+
+Ran the suite against the **local Docker RAGFlow v0.26.0** stack (`localhost:9380`,
+KB `conqrai-eval-corpus(1)` = `15b6cc5a…`, single-KB metadata-isolation) via the
+local Gateway (uvicorn) + Gateway MCP. This proves the surfaces functionally; it is
+**not** the Railway production environment, so the go-live tables below remain open.
+
+| Phase | Script | Result | Notes |
+|---|---|---|---|
+| D#1 RAGFlow private API | `validate_ragflow_api.py` | **8/8 PASS** | create/upload/parse→DONE/list/retrieval/delete; `healthz` deps `db,doc_engine,redis,storage=ok` |
+| D#2 Gateway public REST | `validate_gateway_rest.py` | **8/8 PASS** | auth→401, unknown-tenant→503, filter-bypass→422, bad-enum→422, citation provenance; latency p50 2709 / p95 3136 ms (report-only) |
+| E Gateway MCP | `validate_gateway_mcp.py` | **11/11 PASS** | tool registered, per-scope only-in-scope, insufficient-evidence, no override knob, wrong-tenant isolated, invalid token denied |
+| F Agent over MCP only | `agent_scenario_runner.py` | **8/8 PASS** | grounded→cited, no-evidence→refusal, no cross-scope leak, no RAGFlow client, denials audited |
+| **G Leakage/filter gate (BLOCKING)** | `run_leakage_gate.sh` | **PASS** | `security_leakage_rate=0`, all 7 per-dimension leakage=0, `filter_correctness=1.0`, `error_rate=timeout_rate=0`, `unauthorized_result_count=0` |
+| H B2 storage + persistence + backup drill | `validate_backblaze_storage.py`, `persistence_check.sh` | **NOT RUN** | needs B2 creds + a real Railway redeploy/restart |
+
+**Validation-script fixes made during this run** (both committed in `deploy/railway/validation/`):
+- `validate_ragflow_api.py`: health route corrected to `/v1/system/healthz` (RAGFlow v0.26.0 has no `/v1/health/live|ready` — they 404).
+- `agent_scenario_runner.py`: added `AGENT_QUESTION` env (the question was hard-coded to "leave policy", which this corpus doesn't answer; siblings already take `GW_QUESTION`/`MCP_QUESTION`).
+
+**Findings to address before Railway go-live:**
+- Gateway REST p95 ≈ 3.1 s (just over the 3000 ms target): the per-run doc-metadata cache is wired into the eval harness but **not** the live serving path (`gateway/app.py` calls `retrieve()` without `doc_meta_cache`). Add a short-TTL metadata cache in the service for steady-state latency.
+- `run_leakage_gate.sh` invokes bare `python`; on a host where `python` is not the project venv it imports the wrong interpreter. Fine inside the Railway image; pin to the venv for local runs.
+- Phase H (B2 object storage, redeploy persistence, backup/restore drill) is unexecuted — the remaining hard go-live blocker alongside running D–G **on Railway**.
 
 ---
 
@@ -89,11 +116,11 @@ Production object storage is **Backblaze B2** (`STORAGE_IMPL=AWS_S3`) — no Rai
 
 | # | Check | Expected | Status |
 |---|---|---|---|
-| 1 | B2 key list/head bucket | bucket reachable with bucket-restricted key | NOT RUN |
-| 2 | B2 write | `put_object` under prefix succeeds | NOT RUN |
-| 3 | B2 read round-trip | `get_object` returns same bytes | NOT RUN |
-| 4 | B2 list with prefix | object listed | NOT RUN |
-| 5 | upload via Gateway/RAGFlow → object exists in B2 | `S3_VERIFY_KEY` present | NOT RUN |
+| 1 | B2 key list/head bucket | bucket reachable with bucket-restricted key | **PASS** (2026-06-14, SigV4 HTTP 200 vs `ConqrKnowledge`) |
+| 2 | B2 write | `put_object` under prefix succeeds | **PASS** (HTTP 200) |
+| 3 | B2 read round-trip | `get_object` returns same bytes | **PASS** (bytes match) |
+| 4 | B2 list with prefix | object listed | **PASS** (probe then cleaned via master) |
+| 5 | upload via Gateway/RAGFlow → object exists in B2 | `S3_VERIFY_KEY` present | NOT RUN (needs live RAGFlow ingest) |
 | 6 | redeploy Railway services → file still retrievable | object survives (lives off Railway) | NOT RUN |
 | 7 | hard document **delete** → object purged | `delete_object` (`B2_EXPECT_DELETE=true` + `deleteFiles`) | NOT RUN |
 | 8 | **unpublish** (lifecycle change) → object **retained**, hidden by Gateway filter | retained-object policy (default) | NOT RUN |

@@ -466,3 +466,32 @@ RAGFlow already has `.github/workflows/tests.yml`. Add a ConqrAI gate. Because t
 | Don't claim a feature exists unless verified | Every status code is code-verified; unmeasured items marked 🔬; eval numbers explicitly **not yet measured**. |
 | Be explicit about missing features | Groups D/E/F/G/J and lifecycle/RBAC/audit/`source_url`/audio are flagged ❌ with rationale. |
 | Prioritize standalone Conqr Knowledge | Phase 1 + Sprint 2 target the standalone product first; every phase preserves zero-dependency standalone operation. |
+
+---
+
+## RAG Quality KPI framework (implemented, offline-verified)
+
+The measurable-evaluation gap is now closed in the product layer
+(`conqr_knowledge/eval/`), additively and reversibly. RAGFlow retrieval/parsing
+core is untouched; all product evaluation goes through the Knowledge Gateway.
+
+**Implemented:** 11 KPI groups (`eval/metrics/`), targets + blocking/report gates
+(`eval/targets.py`), additive dataset schema + validation (`eval/dataset.py`),
+full scorer + breakdowns (`eval/scorer.py:score_case_full/aggregate_full`),
+md/json/csv reports (`eval/report.py`), optional LLM judge (`eval/llm_judge.py`,
+default `not_measured`), and the extended CLI (`eval/run_baseline.py`).
+
+**Blocking gates (CI-fail):** `leakage_rate == 0`, every specific leakage rate
+`== 0`, `filter_correctness == 1.0`, `error_rate`/`timeout_rate` within target. A
+deliberately-leaking response is unit-tested to prove the gate catches it
+(`tests/test_filter_leakage_metrics.py`) and that the CLI exits non-zero
+(`tests/test_run_baseline_cli.py`).
+
+**Status:** 203 unit tests green, ruff clean. No fabricated metrics; the only
+generated report is a clearly-labelled **offline fixture** at
+`reports/rag_quality/offline_fixture_sample/`. `BASELINE_REPORT.md` stays a
+placeholder until a live run. **Remaining (live-only):** run the baseline against a
+seeded 16 GB+ Linux RAGFlow stack and record the measured numbers.
+
+See `conqr_knowledge/README.md` → *RAG Quality KPI framework* for KPI definitions,
+formulas, gates, run commands and the post-baseline tuning loop.

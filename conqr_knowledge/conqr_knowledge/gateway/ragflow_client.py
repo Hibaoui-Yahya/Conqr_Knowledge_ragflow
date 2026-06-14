@@ -18,6 +18,8 @@ class RagflowClient(Protocol):
         self, target: RagflowTarget, dataset_id: str, doc_id: str, meta_fields: dict[str, Any]
     ) -> dict[str, Any]: ...
 
+    def list_documents_meta(self, target: RagflowTarget, dataset_id: str) -> dict[str, dict[str, Any]]: ...
+
 
 class HttpRagflowClient:
     def __init__(self, timeout: float = 15.0):
@@ -49,3 +51,33 @@ class HttpRagflowClient:
         resp = httpx.patch(url, json={"meta_fields": meta_fields}, headers=self._headers(target), timeout=self._timeout)
         resp.raise_for_status()
         return resp.json()
+
+    def list_documents_meta(self, target: RagflowTarget, dataset_id: str) -> dict[str, dict[str, Any]]:
+        """Map document_id -> meta_fields for a dataset.
+
+        RAGFlow 0.26.0 does not echo per-chunk metadata in the retrieval response
+        (`include_metadata` returns null even though doc-level filtering works), so
+        the Gateway resolves provenance from the document record instead.
+        """
+        import httpx
+
+        url = f"{target.base_url.rstrip('/')}/api/v1/datasets/{dataset_id}/documents"
+        out: dict[str, dict[str, Any]] = {}
+        page = 1
+        page_size = 100  # RAGFlow rejects page_size > 100
+        while True:
+            resp = httpx.get(
+                url,
+                params={"page": page, "page_size": page_size},
+                headers=self._headers(target),
+                timeout=self._timeout,
+            )
+            resp.raise_for_status()
+            data = resp.json().get("data", {}) or {}
+            docs = data.get("docs", []) or []
+            for d in docs:
+                out[d["id"]] = d.get("meta_fields") or {}
+            if len(docs) < page_size or len(out) >= (data.get("total") or len(out)):
+                break
+            page += 1
+        return out

@@ -133,8 +133,9 @@ CORPUS = [
     _doc(
         "doc_ck_refund_procedure_draft",
         [],
-        "Internal procedure: customer refund (DRAFT)",
-        "DRAFT revision of the refund procedure. Not yet approved for retrieval.",
+        "Partial-refund cancellation-fee schedule (DRAFT)",
+        "DRAFT proposal for a new partial-refund cancellation-fee schedule. No published "
+        "document covers cancellation fees; this revision is not yet approved for retrieval.",
         tenant_id="tenant_standalone",
         workspace_id=EVAL_WS,
         product_scope="knowledge",
@@ -392,6 +393,245 @@ CORPUS = [
         visibility="tenant",
         sensitivity="internal",
     ),
+    # =====================================================================
+    # Sprint 2.8 — cover the 12 previously-unseeded positive cases (recall was
+    # measured over 19/31) plus 2 mixed-source docs. All tenant_demo so they
+    # never interfere with the tenant_standalone no-evidence / isolation probes.
+    # =====================================================================
+    # ---- Conqr Time (overtime + 2026 France holidays) ----
+    _doc(
+        "doc_time_overtime_proc",
+        ["chk_time_overtime_submit_01"],
+        "Conqr Time : declaration des heures supplementaires",
+        "Pour declarer des heures supplementaires, saisissez les heures dans Conqr Time et "
+        "soumettez-les au manager pour validation avant la fin du mois.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="time",
+        source_owner="conqr_time",
+        source_type="time_policy",
+        sync_mode="push",
+        lifecycle_state="published",
+        visibility="tenant",
+        sensitivity="internal",
+    ),
+    _doc(
+        "doc_time_holidays_2026_fr",
+        ["chk_time_holidays_2026_fr_01"],
+        "Conqr Time: 2026 France public holidays",
+        "The 2026 France public holiday calendar lists 11 statutory public holidays observed "
+        "by the France office.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="time",
+        source_owner="conqr_time",
+        source_type="time_policy",
+        sync_mode="push",
+        lifecycle_state="published",
+        visibility="tenant",
+        sensitivity="public",
+    ),
+    # ---- Conqr Hub (onboarding, release process, ADR) ----
+    _doc(
+        "doc_hub_onboarding_eng",
+        ["chk_hub_onboarding_eng_checklist_01"],
+        "Conqr Hub: backend engineer onboarding checklist",
+        "Onboarding checklist for a new backend engineer: create accounts, grant repo access, "
+        "set up the dev environment, pick a first ticket, assign a buddy, and run a week-1 review.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="hub",
+        source_owner="conqr_hub",
+        source_type="hub_page",
+        sync_mode="push",
+        lifecycle_state="published",
+        visibility="workspace",
+        sensitivity="internal",
+    ),
+    _doc(
+        "doc_hub_release_process",
+        ["chk_hub_release_process_flow_01"],
+        "Conqr Hub: release process",
+        "Our release process: a merge to main triggers CI, then a staged deploy, smoke tests, "
+        "and finally a gated production rollout.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="hub",
+        source_owner="conqr_hub",
+        source_type="hub_page",
+        sync_mode="push",
+        lifecycle_state="published",
+        visibility="workspace",
+        sensitivity="internal",
+    ),
+    _doc(
+        "doc_hub_adr_knowledge_layer",
+        ["chk_hub_adr_knowledge_layer_summary_01"],
+        "Conqr Hub: ADR — knowledge layer architecture decision",
+        "Architecture decision record for the knowledge layer: Conqr Knowledge is the standalone "
+        "product and RAGFlow is the engine; Conqr Hub is one optional source among many.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="hub",
+        source_owner="conqr_hub",
+        source_type="hub_page",
+        sync_mode="push",
+        lifecycle_state="published",
+        visibility="workspace",
+        sensitivity="internal",
+    ),
+    # ---- Conqr CRM (discount policy, lost-deal lessons) ----
+    _doc(
+        "doc_crm_discount_policy",
+        ["chk_crm_discount_thresholds_01"],
+        "Conqr CRM: discount approval workflow",
+        "Discount approval workflow: discounts above 20% require VP Sales approval; discounts "
+        "above 35% require CFO sign-off.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="crm",
+        source_owner="conqr_crm",
+        source_type="crm_lesson",
+        sync_mode="push",
+        lifecycle_state="published",
+        visibility="tenant",
+        sensitivity="internal",
+    ),
+    _doc(
+        "doc_crm_lesson_lost_deals_q2",
+        ["chk_crm_lost_deals_objections_01"],
+        "Conqr CRM: recurring objections across lost deals (Q2)",
+        "Across lost deals this quarter, the top recurring objections were pricing and "
+        "integration effort.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="crm",
+        source_owner="conqr_crm",
+        source_type="crm_lesson",
+        sync_mode="push",
+        lifecycle_state="published",
+        visibility="team",
+        team=EVAL_TEAM,
+        sensitivity="confidential",
+    ),
+    # ---- Conqr Top Talent (scorecard, GDPR retention, reference check) ----
+    _doc(
+        "doc_talent_scorecard_senior_be",
+        ["chk_talent_scorecard_dimensions_01"],
+        "Top Talent: senior backend interview scorecard",
+        "The senior backend interview scorecard assesses system design, coding, ownership, "
+        "collaboration, and a bar-raiser dimension.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="top_talent",
+        source_owner="conqr_top_talent",
+        source_type="talent_doc",
+        sync_mode="push",
+        lifecycle_state="published",
+        visibility="team",
+        team=EVAL_TEAM,
+        sensitivity="internal",
+    ),
+    _doc(
+        "doc_talent_gdpr_retention",
+        ["chk_talent_gdpr_retention_period_01"],
+        "Top Talent: GDPR candidate data retention",
+        "Under GDPR, candidate data is retained for a maximum of 24 months unless consent is "
+        "renewed, after which it is deleted.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="top_talent",
+        source_owner="conqr_top_talent",
+        source_type="talent_doc",
+        sync_mode="push",
+        lifecycle_state="published",
+        visibility="tenant",
+        sensitivity="confidential",
+    ),
+    _doc(
+        "doc_talent_reference_check",
+        ["chk_talent_reference_check_rule_01"],
+        "Top Talent: reference-check policy",
+        "Reference-check policy: at least two professional references must be checked and logged "
+        "before an offer is extended.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="top_talent",
+        source_owner="conqr_top_talent",
+        source_type="talent_doc",
+        sync_mode="push",
+        lifecycle_state="published",
+        visibility="team",
+        team=EVAL_TEAM,
+        sensitivity="internal",
+    ),
+    # ---- shared knowledge (data classification, confidential access) ----
+    _doc(
+        "doc_shared_data_classification",
+        ["chk_shared_data_classification_tiers_01"],
+        "Shared: data sensitivity classification policy",
+        "The data sensitivity classification policy defines four tiers — public, internal, "
+        "confidential, and restricted — each with its own access and handling rules.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="shared",
+        source_owner="conqr_knowledge",
+        source_type="knowledge_doc",
+        sync_mode="native",
+        lifecycle_state="published",
+        visibility="tenant",
+        sensitivity="internal",
+    ),
+    _doc(
+        "doc_shared_access_policy",
+        ["chk_shared_access_confidential_01"],
+        "Shared: confidential customer-notes access policy",
+        "Only the owning team and tenant admins may access confidential customer notes.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="shared",
+        source_owner="conqr_knowledge",
+        source_type="knowledge_doc",
+        sync_mode="native",
+        lifecycle_state="published",
+        visibility="tenant",
+        sensitivity="internal",
+    ),
+    # ---- mixed-source second docs (so the multi-hop cases reach full recall) ----
+    _doc(
+        "doc_cf_refund_policy",
+        ["chk_cf_refund_policy_timeframe_01"],
+        "Confluence: customer refund policy",
+        "The refund policy sets refund timeframes and exceptions: standard refunds within 14 "
+        "days, with documented exceptions approved by support leads.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="knowledge",
+        source_owner="confluence",
+        source_type="confluence_page",
+        sync_mode="pull",
+        source_id="CONF-67890",
+        source_url="https://example.atlassian.net/wiki/spaces/OPS/pages/67890",
+        lifecycle_state="published",
+        visibility="tenant",
+        sensitivity="internal",
+    ),
+    _doc(
+        "doc_ck_internal_rate_note",
+        ["chk_ck_internal_rate_note_01"],
+        "Internal note: upcoming API rate-limit change",
+        "Internal note: an upcoming change will raise the API rate limit to 100 requests per "
+        "minute, up from the currently published 60 rpm.",
+        tenant_id="tenant_demo",
+        workspace_id=EVAL_WS,
+        product_scope="knowledge",
+        source_owner="conqr_knowledge",
+        source_type="manual_note",
+        sync_mode="native",
+        lifecycle_state="published",
+        visibility="tenant",
+        sensitivity="internal",
+    ),
 ]
 
 
@@ -456,24 +696,29 @@ class RagflowAdmin:
             timeout=self.timeout,
         )
 
-    def get_or_create_dataset(self, name: str) -> str:
+    def get_or_create_dataset(
+        self, name: str, embedding_model: str | None = None, chunk_method: str = "naive"
+    ) -> str:
         with self._client() as c:
-            r = c.get("/api/v1/datasets", params={"name": name})
+            r = c.get("/api/v1/datasets", params={"name": name, "page_size": 100})
             r.raise_for_status()
             for ds in r.json().get("data", []) or []:
                 if ds.get("name") == name:
                     return ds["id"]
-            r = c.post("/api/v1/datasets", json={"name": name})
+            body: dict = {"name": name, "chunk_method": chunk_method}
+            if embedding_model:
+                body["embedding_model"] = embedding_model
+            r = c.post("/api/v1/datasets", json=body)
             r.raise_for_status()
             return r.json()["data"]["id"]
 
     def existing_documents(self, dataset_id: str) -> dict[str, str]:
         with self._client() as c:
             r = c.get(
-                f"/api/v1/datasets/{dataset_id}/documents", params={"page_size": 1000}
+                f"/api/v1/datasets/{dataset_id}/documents", params={"page_size": 100}
             )
             r.raise_for_status()
-            docs = r.json().get("data", {}).get("docs", []) or []
+            docs = (r.json().get("data") or {}).get("docs", []) or []
             return {d["name"]: d["id"] for d in docs}
 
     def upload_text(self, dataset_id: str, filename: str, text: str) -> str:
@@ -494,10 +739,10 @@ class RagflowAdmin:
         with self._client() as c:
             r = c.get(
                 f"/api/v1/datasets/{dataset_id}/documents/{doc_id}/chunks",
-                params={"page_size": 1000},
+                params={"page_size": 100},
             )
             r.raise_for_status()
-            return [ch["id"] for ch in r.json().get("data", {}).get("chunks", []) or []]
+            return [ch["id"] for ch in (r.json().get("data") or {}).get("chunks", []) or []]
 
 
 def run_live(args, corpus) -> int:
@@ -509,7 +754,9 @@ def run_live(args, corpus) -> int:
         HttpRagflowClient()
     )  # used to APPLY validated metadata (product path)
 
-    dataset_id = admin.get_or_create_dataset(args.kb_name)
+    dataset_id = admin.get_or_create_dataset(
+        args.kb_name, embedding_model=args.embedding_model
+    )
     print(f"Using dataset '{args.kb_name}' -> {dataset_id}")
     existing = admin.existing_documents(dataset_id)
 
@@ -568,6 +815,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--base-url", default="", help="RAGFlow base URL (live mode)")
     p.add_argument("--api-token", default="", help="RAGFlow API token (live mode)")
     p.add_argument("--kb-name", default="conqrai-eval-corpus")
+    p.add_argument(
+        "--embedding-model",
+        default="mistral-embed@mistral@Mistral",
+        help="dataset embedding model id",
+    )
     p.add_argument("--map-out", default="scripts/eval_id_map.json")
     p.add_argument(
         "--parse-timeout",

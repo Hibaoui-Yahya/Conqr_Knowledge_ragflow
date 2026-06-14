@@ -42,11 +42,10 @@ def main() -> None:
     client = httpx.Client(base_url=BASE, timeout=60.0)
     state: dict[str, str] = {}
 
-    c.check("health/live 200", lambda: (
-        client.get("/v1/health/live").status_code == 200, "liveness",
-    ))
-    c.check("health/ready 200 (all deps)", lambda: (
-        (r := client.get("/v1/health/ready")).status_code == 200,
+    # RAGFlow v0.26.0 exposes a single health route at /v1/system/healthz
+    # (verified in api/apps/backward_compat.py); there is no /v1/health/live|ready.
+    c.check("system/healthz 200", lambda: (
+        (r := client.get("/v1/system/healthz")).status_code == 200,
         f"status={r.status_code} body={r.text[:160]}",
     ))
 

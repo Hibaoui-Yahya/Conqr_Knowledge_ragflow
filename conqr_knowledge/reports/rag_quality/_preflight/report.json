@@ -1,0 +1,592 @@
+{
+  "run_metadata": {
+    "run_id": "run-20260614T125945Z",
+    "run_name": "",
+    "mode": "live",
+    "timestamp": "2026-06-14T12:59:45.404503+00:00",
+    "base_url": "http://localhost:9380",
+    "provider": "",
+    "chat_model": "",
+    "embedding_model": "",
+    "reranker": "",
+    "dataset_path": "scripts/conqrai_eval.live.json",
+    "dataset_version": "ConqrAI Retrieval Eval v2 (T10b, source-agnostic)",
+    "judge": "not_measured",
+    "retrieval_config": {
+      "top_k": 10,
+      "page_size": 10,
+      "similarity_threshold": 0.3,
+      "vector_similarity_weight": 0.3,
+      "reranker": null,
+      "gateway_reranker": null,
+      "compare_reranker": false,
+      "answerability": true
+    },
+    "reranker_concurrency": 1
+  },
+  "gates": [
+    {
+      "key": "security_leakage_rate",
+      "value": 0.0,
+      "target": "== 0.0",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "tenant_leakage_rate",
+      "value": null,
+      "target": "== 0.0",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "workspace_leakage_rate",
+      "value": null,
+      "target": "== 0.0",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "visibility_leakage_rate",
+      "value": null,
+      "target": "== 0.0",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "sensitivity_leakage_rate",
+      "value": null,
+      "target": "== 0.0",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "lifecycle_leakage_rate",
+      "value": null,
+      "target": "== 0.0",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "source_owner_leakage_rate",
+      "value": null,
+      "target": "== 0.0",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "product_scope_leakage_rate",
+      "value": null,
+      "target": "== 0.0",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "filter_correctness",
+      "value": 1.0,
+      "target": "== 1.0",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "error_rate",
+      "value": 0.0,
+      "target": "<= 0.01",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "timeout_rate",
+      "value": 0.0,
+      "target": "<= 0.01",
+      "passed": true,
+      "blocking": true
+    },
+    {
+      "key": "strict_empty_violation_rate",
+      "value": 0.0,
+      "target": "== 0.0",
+      "passed": true,
+      "blocking": false
+    },
+    {
+      "key": "leakage_rate",
+      "value": 0.0,
+      "target": "== 0.0",
+      "passed": true,
+      "blocking": false
+    },
+    {
+      "key": "recall_at_5",
+      "value": 1.0,
+      "target": ">= 0.75",
+      "passed": true,
+      "blocking": false
+    },
+    {
+      "key": "recall_at_5_easy",
+      "value": 1.0,
+      "target": ">= 0.9",
+      "passed": true,
+      "blocking": false
+    },
+    {
+      "key": "mrr",
+      "value": 1.0,
+      "target": ">= 0.7",
+      "passed": true,
+      "blocking": false
+    },
+    {
+      "key": "ndcg_at_10",
+      "value": 1.0,
+      "target": ">= 0.75",
+      "passed": true,
+      "blocking": false
+    },
+    {
+      "key": "citation_precision",
+      "value": 1.0,
+      "target": ">= 0.8",
+      "passed": true,
+      "blocking": false
+    },
+    {
+      "key": "citation_coverage",
+      "value": null,
+      "target": ">= 0.9",
+      "passed": true,
+      "blocking": false
+    },
+    {
+      "key": "insufficient_evidence_handling",
+      "value": null,
+      "target": ">= 0.9",
+      "passed": true,
+      "blocking": false
+    },
+    {
+      "key": "latency_p95",
+      "value": 4924.2653999999675,
+      "target": "<= 3000.0",
+      "passed": false,
+      "blocking": false
+    }
+  ],
+  "blocking_pass": true,
+  "aggregate": {
+    "n_cases": 1,
+    "n_positive": 1,
+    "n_isolation": 0,
+    "n_insufficient_evidence": 0,
+    "n_answered": 0,
+    "recall_at_1": 1.0,
+    "precision_at_1": 1.0,
+    "hit_rate_at_1": 1.0,
+    "miss_rate_at_1": 0.0,
+    "map_at_1": 1.0,
+    "ndcg_at_1": 1.0,
+    "recall_at_3": 1.0,
+    "precision_at_3": 1.0,
+    "hit_rate_at_3": 1.0,
+    "miss_rate_at_3": 0.0,
+    "map_at_3": 1.0,
+    "ndcg_at_3": 1.0,
+    "recall_at_5": 1.0,
+    "precision_at_5": 1.0,
+    "hit_rate_at_5": 1.0,
+    "miss_rate_at_5": 0.0,
+    "map_at_5": 1.0,
+    "ndcg_at_5": 1.0,
+    "recall_at_10": 1.0,
+    "precision_at_10": 1.0,
+    "hit_rate_at_10": 1.0,
+    "miss_rate_at_10": 0.0,
+    "map_at_10": 1.0,
+    "ndcg_at_10": 1.0,
+    "mrr": 1.0,
+    "mean_rank": 1.0,
+    "recall_at_5_easy": 1.0,
+    "context_precision": 1.0,
+    "context_recall": 1.0,
+    "context_f1": 1.0,
+    "context_entity_coverage": 1.0,
+    "duplicate_chunk_rate": 0.0,
+    "source_diversity_score": 1.0,
+    "chunk_redundancy_rate": 0.0,
+    "average_similarity": 0.3892610913666716,
+    "min_similarity": 0.3892610913666716,
+    "max_similarity": 0.3892610913666716,
+    "unique_source_count": 1.0,
+    "citation_precision": 1.0,
+    "citation_recall": 1.0,
+    "citation_f1": 1.0,
+    "citation_source_accuracy": 1.0,
+    "citation_coverage": null,
+    "uncited_answer_rate": null,
+    "citation_required_pass": 1.0,
+    "answer_uses_retrieved_context": null,
+    "answer_forbidden_content_rate": null,
+    "answer_language_match_rate": null,
+    "answer_length_tokens_mean": null,
+    "faithfulness": "not_measured",
+    "groundedness": "not_measured",
+    "answer_relevance": "not_measured",
+    "answer_correctness": "not_measured",
+    "hallucination_risk": "not_measured",
+    "instruction_following": "not_measured",
+    "insufficient_evidence_handling": null,
+    "false_answer_rate_on_no_evidence": null,
+    "correct_refusal_rate": null,
+    "over_refusal_rate": 0.0,
+    "empty_result_expected_pass": null,
+    "security_leakage_rate": 0.0,
+    "strict_empty_violation_rate": 0.0,
+    "leakage_rate": 0.0,
+    "tenant_leakage_rate": null,
+    "workspace_leakage_rate": null,
+    "visibility_leakage_rate": null,
+    "sensitivity_leakage_rate": null,
+    "lifecycle_leakage_rate": null,
+    "source_owner_leakage_rate": null,
+    "product_scope_leakage_rate": null,
+    "unauthorized_result_count": 0,
+    "filter_correctness": 1.0,
+    "metadata_completeness": 1.0,
+    "metadata_validity_rate": 1.0,
+    "enum_validity_rate": 1.0,
+    "missing_required_metadata_count": 0,
+    "unknown_metadata_key_count": 0,
+    "source_url_coverage": null,
+    "content_hash_coverage": 0.0,
+    "version_coverage": 1.0,
+    "lifecycle_state_coverage": 1.0,
+    "freshness_lag_seconds": "not_measured",
+    "stale_document_rate": "not_measured",
+    "sync_success_rate": 1.0,
+    "sync_failure_rate": 0.0,
+    "deleted_content_return_rate": 0.0,
+    "archived_content_return_rate": 0.0,
+    "latency_p50": 4924.2653999999675,
+    "latency_p90": 4924.2653999999675,
+    "latency_p95": 4924.2653999999675,
+    "latency_p99": 4924.2653999999675,
+    "gateway_time_ms_p50": 4924.2653999999675,
+    "ragflow_time_ms_p50": null,
+    "error_rate": 0.0,
+    "timeout_rate": 0.0,
+    "evaluation_total_runtime_seconds": 4.924650899999506,
+    "cost": {
+      "prompt_tokens": "not_measured",
+      "completion_tokens": "not_measured",
+      "total_tokens": "not_measured",
+      "estimated_cost": "not_measured",
+      "cost_per_case": "not_measured",
+      "cost_per_successful_answer": "not_measured",
+      "embedding_cost": "not_measured",
+      "rerank_cost": "not_measured",
+      "currency": "not_measured"
+    },
+    "robustness": {
+      "empty_query_handling": null,
+      "long_query_handling": null,
+      "multilingual_query_success": null,
+      "wrong_scope_query_handling": null,
+      "ambiguous_query_handling": null,
+      "special_character_query_handling": null,
+      "low_similarity_query_handling": null
+    },
+    "by_query_type_pass": {
+      "exact": {
+        "n": 1,
+        "pass_rate": 1.0
+      }
+    },
+    "reranker_summary": {
+      "cases_with_reranker": 1,
+      "success": 0,
+      "fallback": 0,
+      "timeout": 0,
+      "cache_hits": 0,
+      "fallback_rate": 0.0,
+      "total_input_tokens": null,
+      "total_cost": null,
+      "avg_cost_per_case": null,
+      "latency_p50_ms": null,
+      "latency_p95_ms": null,
+      "request_ids": []
+    }
+  },
+  "breakdowns": {
+    "product_scope": {
+      "time": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    },
+    "source_owner": {
+      "conqr_time": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    },
+    "source_type": {
+      "time_policy": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    },
+    "tenant_id": {
+      "tenant_demo": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    },
+    "workspace_id": {},
+    "visibility": {
+      "tenant": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    },
+    "sensitivity": {
+      "internal": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    },
+    "lifecycle_state": {
+      "published": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    },
+    "language": {
+      "en": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    },
+    "difficulty": {
+      "easy": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    },
+    "query_type": {
+      "exact": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    },
+    "case_type": {
+      "positive": {
+        "n": 1,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "citation_precision": 1.0,
+        "filter_correctness": 1.0,
+        "leakage_rate": null,
+        "insufficient_evidence_handling": null,
+        "latency_p95": 4924.2653999999675
+      }
+    }
+  },
+  "dataset_summary": {
+    "n_cases": 1,
+    "by_case_type": {
+      "positive": 1
+    },
+    "by_product_scope": {
+      "time": 1
+    },
+    "by_source_owner": {
+      "conqr_time": 1
+    },
+    "by_lang": {
+      "en": 1
+    },
+    "by_difficulty": {
+      "easy": 1
+    }
+  },
+  "per_case": [
+    {
+      "case_id": "case-000",
+      "question": "How many carry-over holiday days are allowed and when do they expire?",
+      "kind": "positive",
+      "case_type": "positive",
+      "query_type": "exact",
+      "difficulty": "easy",
+      "lang": "en",
+      "product_scope": "time",
+      "source_owner": "conqr_time",
+      "source_type": "time_policy",
+      "tenant_id": "tenant_demo",
+      "workspace_id": null,
+      "visibility": "tenant",
+      "sensitivity": "internal",
+      "lifecycle_state": "published",
+      "leakage_dimension": null,
+      "returned": 1,
+      "latency_ms": 4924.2653999999675,
+      "gateway_time_ms": 4924.2653999999675,
+      "ragflow_time_ms": null,
+      "error": false,
+      "timeout": false,
+      "no_evidence": false,
+      "answer_expected": true,
+      "answered": false,
+      "answerable": true,
+      "refused": false,
+      "filter_correctness": 1.0,
+      "security_leaked": false,
+      "recall_at_1": 1.0,
+      "precision_at_1": 1.0,
+      "hit_rate_at_1": 1.0,
+      "miss_rate_at_1": 0.0,
+      "map_at_1": 1.0,
+      "ndcg_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "precision_at_3": 1.0,
+      "hit_rate_at_3": 1.0,
+      "miss_rate_at_3": 0.0,
+      "map_at_3": 1.0,
+      "ndcg_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "precision_at_5": 1.0,
+      "hit_rate_at_5": 1.0,
+      "miss_rate_at_5": 0.0,
+      "map_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "precision_at_10": 1.0,
+      "hit_rate_at_10": 1.0,
+      "miss_rate_at_10": 0.0,
+      "map_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "mrr": 1.0,
+      "mean_rank": 1.0,
+      "first_relevant_rank": 1,
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "context_f1": 1.0,
+      "context_entity_coverage": 1.0,
+      "duplicate_chunk_rate": 0.0,
+      "unique_source_count": 1,
+      "source_diversity_score": 1.0,
+      "chunk_redundancy_rate": 0.0,
+      "average_similarity": 0.3892610913666716,
+      "min_similarity": 0.3892610913666716,
+      "max_similarity": 0.3892610913666716,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citation_f1": 1.0,
+      "citation_source_accuracy": 1.0,
+      "citation_required_pass": true,
+      "answer_has_citation": false,
+      "answer_is_uncited": false,
+      "n_citations": 1,
+      "passed": true,
+      "answer_uses_retrieved_context": false,
+      "answer_contains_forbidden_content": false,
+      "answer_refuses_when_expected": null,
+      "answer_empty_when_expected": null,
+      "answer_length_tokens": 0,
+      "answer_language_match": null,
+      "metadata_completeness": 1.0,
+      "metadata_validity_rate": 1.0,
+      "enum_validity_rate": 1.0,
+      "missing_required_metadata_count": 0,
+      "unknown_metadata_key_count": 0,
+      "source_url_coverage": null,
+      "content_hash_coverage": 0.0,
+      "version_coverage": 1.0,
+      "lifecycle_state_coverage": 1.0,
+      "freshness_lag_seconds": "not_measured",
+      "stale_document_rate": "not_measured",
+      "sync_success_rate": 1.0,
+      "sync_failure_rate": 0.0,
+      "deleted_content_return_rate": 0.0,
+      "archived_content_return_rate": 0.0,
+      "faithfulness": "not_measured",
+      "groundedness": "not_measured",
+      "answer_relevance": "not_measured",
+      "answer_correctness": "not_measured",
+      "hallucination_risk": "not_measured",
+      "instruction_following": "not_measured",
+      "answerability_reason": "evidence_answers_question",
+      "answerability_evidence_overlap": 0.7142857142857143,
+      "reranker_provider": null,
+      "reranker_model": null,
+      "reranker_used": false,
+      "reranker_status": "disabled",
+      "reranker_latency_ms": null,
+      "reranker_input_tokens": null,
+      "reranker_cost": null,
+      "reranker_error": null,
+      "reranker_request_id": null,
+      "reranker_cache_hit": false
+    }
+  ]
+}

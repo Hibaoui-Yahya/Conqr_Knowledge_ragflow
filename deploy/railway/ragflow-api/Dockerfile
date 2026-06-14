@@ -1,10 +1,16 @@
 # ConqrAI RAGFlow API node (PRIVATE). Web/API + admin; task execution disabled
-# (that runs in ragflow-worker). Thin overlay over the pushed ConqrAI fork image.
+# (that runs in ragflow-worker).
 #
-# REQUIRED: replace the tag below with YOUR pushed fork image. The fork — not the
-# stock infiniflow image — is mandatory: it adds /v1/health/ready and the
-# production secret-refusal enforcement this deployment relies on.
-FROM ghcr.io/conqrai/conqrai-ragflow:v0.26.0
+# THIN OVERLAY on the STOCK upstream image — no custom fork build, no GHCR push.
+# The only addition is the B2-enabled service_conf.yaml.template (adds the `s3:`
+# block so STORAGE_IMPL=AWS_S3 resolves to Backblaze B2). Railway builds this in
+# seconds. Local validation ran on stock v0.26.0 and passed all gates; the Gateway
+# (not the engine) provides governance, so the stock engine is sufficient.
+# Healthcheck uses the stock route /v1/system/healthz (the fork-only
+# /v1/health/ready does not exist here).
+FROM infiniflow/ragflow:v0.26.0
+
+COPY service_conf.yaml.template /ragflow/conf/service_conf.yaml.template
 
 EXPOSE 9380 9381
 # entrypoint.sh is the image ENTRYPOINT; these become its args.

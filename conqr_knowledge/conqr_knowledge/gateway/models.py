@@ -46,6 +46,8 @@ class RetrieveRequest(BaseModel):
     tags: list[str] | None = None
     top_k: int = Field(default=10, ge=1, le=100)
     similarity_threshold: float = Field(default=0.2, ge=0.0, le=1.0)
+    vector_similarity_weight: float = Field(default=0.3, ge=0.0, le=1.0)
+    reranker: str | None = None  # RAGFlow rerank model id; None = no reranking
 
 
 class IngestRequest(BaseModel):
@@ -75,3 +77,5 @@ class RetrievalResponse(BaseModel):
     total: int
     chunks: list[dict]
     citations: list[Citation]
+    # Optional Gateway-reranker status for this retrieval (None when no reranker ran).
+    reranker: dict | None = None

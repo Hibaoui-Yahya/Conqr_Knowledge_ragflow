@@ -1,6 +1,6 @@
 {
   "$schema": "https://railway.com/railway.schema.json",
-  "_comment": "ConqrAI Knowledge OS — PRODUCTION split topology. source.repo = conqrai/ConqrKnowledge_RagFlow. BEFORE deploy: build & push the ConqrAI RAGFlow v0.26.0 fork image to ghcr.io/conqrai/conqrai-ragflow:v0.26.0 (referenced by deploy/railway/ragflow-api|worker/Dockerfile). Datastore secrets use generate:true (Railway-generated) + $ref; NO default passwords. Object storage is EXTERNAL Backblaze B2 (STORAGE_IMPL=AWS_S3) with SEPARATE buckets per env: set S3_* as Railway project-shared secrets so api+worker share them — NO minio service. Only knowledge-gateway is public.",
+  "_comment": "ConqrAI Knowledge OS — PRODUCTION split topology. source.repo = conqrai/ConqrKnowledge_RagFlow. RAGFlow services are a THIN OVERLAY on stock infiniflow/ragflow:v0.26.0 (deploy/railway/ragflow-api|worker/Dockerfile add only the B2-enabled service_conf) — Railway builds them, NO custom fork image / GHCR push needed. Datastore secrets use generate:true (Railway-generated) + $ref; NO default passwords. Object storage is EXTERNAL Backblaze B2 (STORAGE_IMPL=AWS_S3, prod bucket ConqrKnowledge @ us-east-005): set S3_* as Railway project-shared secrets so api+worker share them — NO minio service. Only knowledge-gateway is public.",
   "services": {
     "knowledge-gateway": {
       "source": { "repo": "conqrai/ConqrKnowledge_RagFlow", "rootDirectory": "conqr_knowledge" },
@@ -21,8 +21,8 @@
         "MYSQL_USER": "root", "MYSQL_PASSWORD": { "$ref": "MYSQL_ROOT_PASSWORD" }, "MYSQL_MAX_PACKET": "1073741824",
         "STORAGE_IMPL": "AWS_S3",
         "S3_ENDPOINT": { "description": "Backblaze B2 S3 endpoint, https://s3.<region>.backblazeb2.com", "required": true },
-        "S3_REGION": { "description": "B2 account region, e.g. us-west-004", "required": true },
-        "S3_BUCKET": { "description": "B2 bucket, SEPARATE per env: conqrai-knowledge-prod-staging | conqrai-knowledge-prod (pre-created)", "required": true },
+        "S3_REGION": { "description": "B2 account region (production: us-east-005)", "required": true },
+        "S3_BUCKET": { "description": "B2 bucket (SEPARATE per env): production=ConqrKnowledge (us-east-005); staging=separate bucket. Pre-created.", "required": true },
         "S3_PREFIX_PATH": "ragflow",
         "S3_ACCESS_KEY_ID": { "description": "B2 Application Key ID (bucket-restricted, NOT master)", "required": true },
         "S3_SECRET_ACCESS_KEY": { "description": "B2 Application Key (secret)", "required": true },
@@ -46,8 +46,8 @@
         "MYSQL_USER": "root", "MYSQL_PASSWORD": { "$ref": "MYSQL_ROOT_PASSWORD" }, "MYSQL_MAX_PACKET": "1073741824",
         "STORAGE_IMPL": "AWS_S3",
         "S3_ENDPOINT": { "description": "Backblaze B2 S3 endpoint, https://s3.<region>.backblazeb2.com", "required": true },
-        "S3_REGION": { "description": "B2 account region, e.g. us-west-004", "required": true },
-        "S3_BUCKET": { "description": "B2 bucket, SEPARATE per env: conqrai-knowledge-prod-staging | conqrai-knowledge-prod (pre-created)", "required": true },
+        "S3_REGION": { "description": "B2 account region (production: us-east-005)", "required": true },
+        "S3_BUCKET": { "description": "B2 bucket (SEPARATE per env): production=ConqrKnowledge (us-east-005); staging=separate bucket. Pre-created.", "required": true },
         "S3_PREFIX_PATH": "ragflow",
         "S3_ACCESS_KEY_ID": { "description": "B2 Application Key ID (bucket-restricted, NOT master)", "required": true },
         "S3_SECRET_ACCESS_KEY": { "description": "B2 Application Key (secret)", "required": true },

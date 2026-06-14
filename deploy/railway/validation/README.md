@@ -22,10 +22,11 @@ protocol smoke). Tokens/URLs are passed via environment variables documented at
 the top of each script.
 
 `validate_backblaze_storage.py` has two modes: read/write validation always runs;
-**delete validation runs only when `B2_EXPECT_DELETE=true`** (set it for the
-`conqrai-knowledge-prod-staging` bucket; set it for `conqrai-knowledge-prod` only if
-hard physical deletion is the chosen policy). Each environment uses a **separate
-bucket + its own bucket-restricted B2 Application Key** (never the master key).
+**delete validation runs only when `B2_EXPECT_DELETE=true`** (set it for the separate
+**staging** bucket; for the **production** bucket `ConqrKnowledge` leave it unset —
+the prod key omits `deleteFiles` unless hard deletion is the chosen policy). Each
+environment uses a **separate bucket + its own bucket-restricted B2 Application Key**
+(never the master key).
 
 **Go-live rule:** customer production is blocked until scripts 1–7 all pass live,
 `run_leakage_gate.sh` returns 0 (leakage_rate==0, filter_correctness==1.0),

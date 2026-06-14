@@ -122,6 +122,39 @@ def test_merge_dedups_same_id_keeps_max_similarity(alice, target):
     assert resp.chunks[0]["similarity"] == 0.9
 
 
+def test_metadata_enrichment_from_document_id(alice, target):
+    """When the engine omits chunk.metadata, the Gateway fills it from document_id
+    (RAGFlow 0.26.0 returns null per-chunk metadata; doc-level filter still works)."""
+
+    class NoMetaClient:
+        # retrieval returns a tenant-visible published chunk but WITHOUT metadata
+        def retrieve(self, _t, _b):
+            return {
+                "data": {
+                    "total": 1,
+                    "chunks": [
+                        {"id": "x1", "document_id": "docX", "dataset_id": "kb1", "similarity": 0.9, "positions": []}
+                    ],
+                }
+            }
+
+        def list_documents_meta(self, _t, _dataset_id):
+            return {
+                "docX": {
+                    "source_owner": "confluence",
+                    "source_type": "confluence_page",
+                    "source_url": "https://x/y",
+                    "tenant_id": "tenant_demo",
+                    "lifecycle_state": "published",
+                }
+            }
+
+    resp = retrieve(alice, RetrieveRequest(question="x"), client=NoMetaClient(), target=target)
+    assert resp.chunks[0]["metadata"]["source_owner"] == "confluence"
+    assert resp.citations[0].source_owner == "confluence"
+    assert resp.citations[0].source_url == "https://x/y"
+
+
 def test_leakage_guard_has_teeth(client, target):
     """Negative control: WITHOUT the tenant condition the fake DOES return
     cross-tenant content -> proving the tenant guard is what blocks the leak."""

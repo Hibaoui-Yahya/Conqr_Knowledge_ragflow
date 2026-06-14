@@ -36,6 +36,9 @@ from conqr_knowledge.mcp.tools import GatewayMCP, RetrieveToolError
 
 TOKEN = os.environ.get("AGENT_TOKEN", "")
 EMPTY_SCOPE = os.environ.get("AGENT_EMPTY_SCOPE", "time")
+# A question the seeded corpus actually answers (consistent with GW_QUESTION /
+# MCP_QUESTION in the sibling validators). Override per corpus.
+QUESTION = os.environ.get("AGENT_QUESTION", "What is the leave policy?")
 
 
 class _Cap(logging.Handler):
@@ -86,8 +89,7 @@ def main() -> None:
 
     # 1. normal question -> cited answer
     c.check("normal question -> cited answer", lambda: (
-        agent.answer("What is the leave policy?", product_scope=["shared"])["cited"]
-        or agent.answer("What is the leave policy?")["cited"],
+        agent.answer(QUESTION, product_scope=["shared"])["cited"] or agent.answer(QUESTION)["cited"],
         "expects >=1 citation when grounded",
     ))
 

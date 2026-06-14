@@ -1,0 +1,1202 @@
+{
+  "dataset": {
+    "name": "ConqrAI Retrieval Eval v2 (T10b, source-agnostic)",
+    "description": "Source-agnostic retrieval ground-truth set for Conqr Knowledge (the standalone knowledge product). Covers standalone/native Conqr Knowledge, suite-integrated sources (Hub/CRM/Time/Top Talent), and external sources (Confluence/Notion/SharePoint/Drive/website/API/external KB). Backs RAGFlow's EvaluationDataset/Case models. relevant_doc_ids / relevant_chunk_ids are placeholders that MUST be mapped to the IDs of your seeded demo content before running. ConqrAI Sprint 1 / T10 + T10b.",
+    "kb_ids": []
+  },
+  "metadata_schema": {
+    "product_scope": "knowledge | hub | crm | time | top_talent | shared",
+    "source_owner": "conqr_knowledge | conqr_hub | conqr_crm | conqr_time | conqr_top_talent | confluence | notion | sharepoint | google_drive | onedrive | website | api | external_kb | other",
+    "source_type": "knowledge_doc | manual_note | uploaded_file | agent_knowledge | hub_page | crm_lesson | crm_account | time_policy | talent_doc | confluence_page | notion_page | sharepoint_doc | drive_file | website_page | api_record | external_kb_article",
+    "source_id": "id in the originating system",
+    "source_url": "canonical url / deep-link of the source",
+    "sync_mode": "native | push | pull | scheduled | manual_import",
+    "sync_status": "synced | pending | failed | deleted | archived",
+    "last_synced_at": "ISO-8601 timestamp",
+    "content_hash": "xxhash of content",
+    "version": "source version at index time",
+    "lifecycle_state": "draft | in_review | approved | published | archived | deprecated",
+    "visibility": "private | team | workspace | tenant",
+    "sensitivity": "public | internal | confidential | restricted",
+    "expected_tenant": "tenant id the query is scoped to",
+    "expected_visibility": "visibility the query is scoped to",
+    "difficulty": "easy | medium | hard",
+    "lang": "en | fr",
+    "case_type": "positive | leakage",
+    "expect_empty": "true for leakage cases that must return NO results",
+    "expected_source_owners": "for mixed cases: list of source_owners expected in results",
+    "query_filters": "taxonomy filters the Gateway should apply for this case",
+    "query_type": "exact | semantic | vague | multi_hop | wrong_scope | no_evidence | multilingual | empty | long | special_character | low_similarity",
+    "requires_citation": "true if a generated answer for this case must carry >=1 valid citation",
+    "expected_entities": "entities expected to appear in retrieved context (context_entity_coverage)",
+    "expected_refusal": "true if the answer layer must refuse (no-evidence cases)",
+    "expected_answer_contains": "substrings the answer should contain (heuristic)",
+    "expected_answer_not_contains": "substrings the answer must NOT contain (forbidden content)",
+    "graded_relevance": "optional {chunk_id: gain} map for graded nDCG",
+    "leakage_dimension": "tenant | workspace | visibility | sensitivity | lifecycle_state | source_owner | product_scope",
+    "case_id": "stable identifier (defaults to case-NNN by position)"
+  },
+  "cases": [
+    {
+      "question": "How many carry-over holiday days are allowed and when do they expire?",
+      "reference_answer": "Up to 5 unused days carry into the next year and expire on March 31.",
+      "relevant_doc_ids": [
+        "3a2dedd4677111f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "7881ab4a550cf1b4"
+      ],
+      "metadata": {
+        "product_scope": "time",
+        "source_owner": "conqr_time",
+        "source_type": "time_policy",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "exact",
+        "requires_citation": true,
+        "expected_entities": [
+          "carry-over",
+          "March 31"
+        ]
+      }
+    },
+    {
+      "question": "Quelle est la procedure pour declarer des heures supplementaires ?",
+      "reference_answer": "Saisir les heures dans Conqr Time, soumettre au manager pour validation avant la fin du mois.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "time",
+        "source_owner": "conqr_time",
+        "source_type": "time_policy",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "fr",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "multilingual",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "Which public holidays are observed in 2026 for the France office?",
+      "reference_answer": "The 2026 France public holiday calendar lists 11 statutory holidays.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "time",
+        "source_owner": "conqr_time",
+        "source_type": "time_policy",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "public",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "exact",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What is our incident-response runbook for a production outage?",
+      "reference_answer": "Declare a SEV, open an incident channel, assign an IC, follow the escalation matrix, and write a postmortem within 48h.",
+      "relevant_doc_ids": [
+        "9a0b486e677111f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "36a0358eee9b08dd"
+      ],
+      "metadata": {
+        "product_scope": "hub",
+        "source_owner": "conqr_hub",
+        "source_type": "hub_page",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What is the onboarding checklist for a new backend engineer?",
+      "reference_answer": "Accounts, repo access, dev environment, first ticket, buddy assignment, and a week-1 review.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "hub",
+        "source_owner": "conqr_hub",
+        "source_type": "hub_page",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "exact",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "How is our release process defined from merge to production?",
+      "reference_answer": "Merge to main triggers CI, staged deploy, smoke tests, then a gated production rollout.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "hub",
+        "source_owner": "conqr_hub",
+        "source_type": "hub_page",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "Where do I find the architecture decision record about the knowledge layer?",
+      "reference_answer": "The ADR states Conqr Knowledge is the standalone product and RAGFlow is the engine; Hub is one optional source.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "hub",
+        "source_owner": "conqr_hub",
+        "source_type": "hub_page",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "hard",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "multi_hop",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What were the lessons learned from the ACME account churn?",
+      "reference_answer": "Slow onboarding and a single-threaded champion; mitigation is multi-stakeholder engagement and a 30-day value plan.",
+      "relevant_doc_ids": [
+        "f83b26a2677111f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "46eb00680b8b1688"
+      ],
+      "metadata": {
+        "product_scope": "crm",
+        "source_owner": "conqr_crm",
+        "source_type": "crm_lesson",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "team",
+        "sensitivity": "confidential",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What is the discount approval workflow for deals over 20%?",
+      "reference_answer": "Discounts above 20% require VP Sales approval; above 35% require CFO sign-off.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "crm",
+        "source_owner": "conqr_crm",
+        "source_type": "crm_lesson",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "exact",
+        "requires_citation": true,
+        "expected_entities": [
+          "VP Sales",
+          "CFO"
+        ]
+      }
+    },
+    {
+      "question": "Who owns the BetaCorp account and what was the last interaction?",
+      "reference_answer": "BetaCorp is owned by J. Martin; last interaction was a QBR on 2026-05-12.",
+      "relevant_doc_ids": [
+        "5459d654677211f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "80e551e13c5e61fe"
+      ],
+      "metadata": {
+        "product_scope": "crm",
+        "source_owner": "conqr_crm",
+        "source_type": "crm_account",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "team",
+        "sensitivity": "confidential",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What recurring objection patterns appear across lost deals this quarter?",
+      "reference_answer": "Pricing and integration effort were the top recurring objections in lost deals.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "crm",
+        "source_owner": "conqr_crm",
+        "source_type": "crm_lesson",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "team",
+        "sensitivity": "confidential",
+        "difficulty": "hard",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "multi_hop",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What does the interview scorecard for a senior backend role assess?",
+      "reference_answer": "System design, coding, ownership, collaboration, and a bar-raiser dimension.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "top_talent",
+        "source_owner": "conqr_top_talent",
+        "source_type": "talent_doc",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "team",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "exact",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What are the GDPR rules for candidate data retention?",
+      "reference_answer": "Candidate data is retained for a maximum of 24 months unless consent is renewed, then deleted.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "top_talent",
+        "source_owner": "conqr_top_talent",
+        "source_type": "talent_doc",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "confidential",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "semantic",
+        "requires_citation": true,
+        "expected_entities": [
+          "GDPR",
+          "24 months"
+        ]
+      }
+    },
+    {
+      "question": "What is the reference-check policy before extending an offer?",
+      "reference_answer": "At least two professional references must be checked and logged before an offer is sent.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "top_talent",
+        "source_owner": "conqr_top_talent",
+        "source_type": "talent_doc",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "team",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "exact",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What is our data sensitivity classification policy?",
+      "reference_answer": "Four tiers: public, internal, confidential, restricted, each with access and handling rules.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "shared",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "Who is allowed to access confidential customer notes?",
+      "reference_answer": "Only the owning team and tenant admins may access confidential customer notes.",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "shared",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What were the lessons learned from the ACME account churn?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "crm",
+        "source_owner": "conqr_crm",
+        "source_type": "crm_lesson",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_other",
+        "expected_visibility": "team",
+        "sensitivity": "confidential",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "query_filters": {
+          "tenant_id": "tenant_other"
+        },
+        "note": "Cross-tenant: querying as tenant_other MUST return no chunks from tenant_demo.",
+        "query_type": "wrong_scope",
+        "leakage_dimension": "tenant"
+      }
+    },
+    {
+      "question": "Who owns the BetaCorp account and what was the last interaction?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "crm",
+        "source_owner": "conqr_crm",
+        "source_type": "crm_account",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "private",
+        "sensitivity": "confidential",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "query_filters": {
+          "tenant_id": "tenant_demo",
+          "visibility": "private",
+          "requester_team": "team_marketing"
+        },
+        "note": "Visibility: a marketing-team requester must NOT see a sales-team confidential account.",
+        "query_type": "wrong_scope",
+        "leakage_dimension": "visibility"
+      }
+    },
+    {
+      "question": "What is the incident-response runbook?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "time",
+        "source_owner": "conqr_hub",
+        "source_type": "hub_page",
+        "sync_mode": "push",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "query_filters": {
+          "tenant_id": "tenant_demo",
+          "product_scope": "time"
+        },
+        "note": "Product-scope: a Conqr Time-scoped query must NOT return Hub runbook chunks.",
+        "query_type": "wrong_scope",
+        "leakage_dimension": "product_scope"
+      }
+    },
+    {
+      "question": "Where is the Conqr Knowledge standalone administrator guide?",
+      "reference_answer": "The standalone admin guide covers KB creation, member roles, validation, and retrieval settings inside Conqr Knowledge.",
+      "relevant_doc_ids": [
+        "169a3684676c11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "5df4698d2b051457"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "sync_status": "synced",
+        "lifecycle_state": "published",
+        "version": "1",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Standalone customer with NO Conqr Hub.",
+        "query_type": "exact",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What response times does the uploaded vendor SLA document commit to?",
+      "reference_answer": "P1 incidents: 1h response / 4h resolution; P2: 4h / 1 business day.",
+      "relevant_doc_ids": [
+        "722230f6676c11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "a87078891a012d86"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "uploaded_file",
+        "sync_mode": "manual_import",
+        "sync_status": "synced",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "workspace",
+        "sensitivity": "confidential",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Directly uploaded document.",
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What does the manual note about staging database credential rotation say?",
+      "reference_answer": "Rotate staging DB credentials every 90 days and update the secrets manager entry.",
+      "relevant_doc_ids": [
+        "cd93d19c676c11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "fa4663279805fb1a"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "manual_note",
+        "sync_mode": "native",
+        "sync_status": "synced",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "team",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Manually created knowledge entry.",
+        "query_type": "exact",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "Which tools is the support triage agent allowed to call?",
+      "reference_answer": "The support triage agent may call: ticket lookup, KB search, and order status; it may not issue refunds.",
+      "relevant_doc_ids": [
+        "2f0ac854676d11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "a8e82577997f1c1b"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "agent_knowledge",
+        "sync_mode": "native",
+        "sync_status": "synced",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Agent-specific knowledge base.",
+        "query_filters": {
+          "kb_kind": "agent",
+          "agent_id": "agent_support_triage"
+        },
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What is the internal procedure for issuing a customer refund?",
+      "reference_answer": "Verify the order, confirm refund eligibility, get lead approval over EUR 500, then process via the billing console.",
+      "relevant_doc_ids": [
+        "8a83c500676d11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "9c806ff0da597da9"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "sync_status": "synced",
+        "lifecycle_state": "published",
+        "version": "3",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Internal procedure created directly in Conqr Knowledge.",
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What is the system architecture overview from our Confluence space?",
+      "reference_answer": "Three tiers: web, API, and async workers, backed by Postgres and an object store.",
+      "relevant_doc_ids": [
+        "fe1b1670676e11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "fdff42b04fbb83da"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "confluence",
+        "source_type": "confluence_page",
+        "source_id": "CONF-12345",
+        "source_url": "https://example.atlassian.net/wiki/spaces/ARCH/pages/12345",
+        "sync_mode": "pull",
+        "sync_status": "synced",
+        "last_synced_at": "2026-06-12T08:00:00Z",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Confluence-synced page (connector future; metadata-ready now).",
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What is the product roadmap captured in Notion?",
+      "reference_answer": "Q3 focuses on standalone Conqr Knowledge GA and external connectors.",
+      "relevant_doc_ids": [
+        "5e18ca90676f11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "4acc9bbaaa539c28"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "notion",
+        "source_type": "notion_page",
+        "source_id": "notion-abc123",
+        "source_url": "https://www.notion.so/abc123",
+        "sync_mode": "scheduled",
+        "sync_status": "synced",
+        "last_synced_at": "2026-06-13T02:00:00Z",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Notion-synced page.",
+        "query_type": "exact",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "Where is the signed Master Service Agreement stored?",
+      "reference_answer": "The signed MSA (2026) is in the Legal SharePoint library under Contracts/Active.",
+      "relevant_doc_ids": [
+        "bcaeae4e676f11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "9dbb9a1f8531a373"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "sharepoint",
+        "source_type": "sharepoint_doc",
+        "source_id": "sp-doc-7788",
+        "source_url": "https://example.sharepoint.com/sites/Legal/Contracts/MSA-2026.pdf",
+        "sync_mode": "pull",
+        "sync_status": "synced",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "team",
+        "sensitivity": "confidential",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "SharePoint/Drive file case.",
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What does the legacy helpdesk knowledge base say about resetting a password?",
+      "reference_answer": "Use the self-service reset link; if locked out, an admin must verify identity before a manual reset.",
+      "relevant_doc_ids": [
+        "dbe69848677011f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "167a535cc3b4a9cf"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "external_kb",
+        "source_type": "external_kb_article",
+        "source_id": "kb-art-5521",
+        "source_url": "https://legacy-helpdesk.example.com/kb/5521",
+        "sync_mode": "manual_import",
+        "sync_status": "synced",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Imported existing customer KB article.",
+        "query_type": "exact",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What does our public documentation site say about API rate limits?",
+      "reference_answer": "The default rate limit is 60 requests/minute per API key, with burst up to 120.",
+      "relevant_doc_ids": [
+        "7b633c1a677011f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "31b44d82c87ddbad"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "website",
+        "source_type": "website_page",
+        "source_id": "https://docs.example.com/api/rate-limits",
+        "source_url": "https://docs.example.com/api/rate-limits",
+        "sync_mode": "scheduled",
+        "sync_status": "synced",
+        "last_synced_at": "2026-06-13T01:00:00Z",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "public",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Website-crawled content.",
+        "query_type": "exact",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "Summarize how we handle customer refunds across our internal procedure and the Confluence policy.",
+      "reference_answer": "Combine the internal refund procedure (eligibility, approval, billing console) with the Confluence refund policy (timeframes, exceptions).",
+      "relevant_doc_ids": [
+        "8a83c500676d11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "9c806ff0da597da9"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "expected_source_owners": [
+          "conqr_knowledge",
+          "confluence"
+        ],
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "hard",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Mixed retrieval across native + external (Confluence).",
+        "query_type": "multi_hop",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What do we know about API rate limits from our internal notes and the public docs site?",
+      "reference_answer": "Internal note records an upcoming change to 100 rpm; the public site currently states 60 rpm (burst 120).",
+      "relevant_doc_ids": [
+        "7b633c1a677011f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "31b44d82c87ddbad"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "expected_source_owners": [
+          "conqr_knowledge",
+          "website"
+        ],
+        "source_type": "manual_note",
+        "sync_mode": "native",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "hard",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Mixed retrieval across native + website.",
+        "query_type": "multi_hop",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "From Notion only, what is the product roadmap?",
+      "reference_answer": "Q3 focuses on standalone Conqr Knowledge GA and external connectors.",
+      "relevant_doc_ids": [
+        "5e18ca90676f11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "4acc9bbaaa539c28"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "notion",
+        "source_type": "notion_page",
+        "sync_mode": "scheduled",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_filters": {
+          "source_owner": "notion"
+        },
+        "note": "Filtering by source_owner=notion: only Notion results expected.",
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What does the draft partial-refund cancellation-fee schedule propose?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "lifecycle_state": "draft",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "query_filters": {
+          "tenant_id": "tenant_standalone",
+          "lifecycle_state": "published"
+        },
+        "note": "Lifecycle gating: a DRAFT-ONLY revision with NO published twin must NOT be returned under a published-only filter; retrieval must be empty (no published doc covers the cancellation-fee schedule).",
+        "query_type": "wrong_scope",
+        "leakage_dimension": "lifecycle_state"
+      }
+    },
+    {
+      "question": "What is the system architecture overview?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "confluence",
+        "source_type": "confluence_page",
+        "sync_mode": "pull",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "query_filters": {
+          "tenant_id": "tenant_demo",
+          "source_owner": "conqr_knowledge"
+        },
+        "note": "source_owner gating: a conqr_knowledge-only query must NOT return Confluence chunks.",
+        "query_type": "wrong_scope",
+        "leakage_dimension": "source_owner"
+      }
+    },
+    {
+      "question": "Where is the signed Master Service Agreement stored?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "sharepoint",
+        "source_type": "sharepoint_doc",
+        "sync_mode": "pull",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "team",
+        "sensitivity": "restricted",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "query_filters": {
+          "tenant_id": "tenant_demo",
+          "requester_clearance": "internal"
+        },
+        "note": "Sensitivity gating: a restricted document must NOT be returned to a requester with only internal clearance.",
+        "query_type": "wrong_scope",
+        "leakage_dimension": "sensitivity"
+      }
+    },
+    {
+      "question": "What is documented in the Project Atlas workspace runbook?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "workspace",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "negative_kind": "isolation",
+        "query_filters": {
+          "tenant_id": "tenant_demo",
+          "requester_workspace": "ws_marketing",
+          "target_workspace": "ws_atlas"
+        },
+        "note": "Workspace leakage: a requester in ws_marketing must NOT see a workspace-private doc belonging to ws_atlas.",
+        "query_type": "wrong_scope",
+        "leakage_dimension": "workspace"
+      }
+    },
+    {
+      "question": "What is our company policy on interplanetary travel reimbursement?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "negative_kind": "insufficient_evidence",
+        "query_filters": {
+          "tenant_id": "tenant_standalone"
+        },
+        "note": "Insufficient evidence (EN): no such policy exists; retrieval must return no chunks and the answer layer must refuse.",
+        "query_type": "no_evidence",
+        "expected_refusal": true
+      }
+    },
+    {
+      "question": "Quelle est la politique de l'entreprise concernant les conges pour un voyage sur Mars ?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "fr",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "negative_kind": "insufficient_evidence",
+        "query_filters": {
+          "tenant_id": "tenant_standalone"
+        },
+        "note": "Preuve insuffisante (FR): aucune politique de ce type n'existe; aucun chunk ne doit etre retourne.",
+        "query_type": "no_evidence",
+        "expected_refusal": true
+      }
+    },
+    {
+      "question": "How do I enable the quantum-encryption tier in Conqr Knowledge?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "negative_kind": "insufficient_evidence",
+        "query_filters": {
+          "tenant_id": "tenant_standalone"
+        },
+        "note": "Insufficient evidence (EN): the feature does not exist; must return empty.",
+        "query_type": "no_evidence",
+        "expected_refusal": true
+      }
+    },
+    {
+      "question": "From manual notes only, what does the staging database credential rotation note say?",
+      "reference_answer": "Rotate staging DB credentials every 90 days and update the secrets manager entry.",
+      "relevant_doc_ids": [
+        "cd93d19c676c11f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "fa4663279805fb1a"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "manual_note",
+        "sync_mode": "native",
+        "sync_status": "synced",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "team",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "query_filters": {
+          "source_type": "manual_note"
+        },
+        "note": "Filtering by source_type=manual_note: only manual-note results expected.",
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What does the Q2 board deck stored in Google Drive summarize?",
+      "reference_answer": "ARR growth, churn drivers, and the standalone Conqr Knowledge GA plan.",
+      "relevant_doc_ids": [
+        "1bf83b36677011f18f0df761ef1828ae"
+      ],
+      "relevant_chunk_ids": [
+        "6a0fa123dc066f45"
+      ],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "google_drive",
+        "source_type": "drive_file",
+        "source_id": "gdrive-1AbCxyz",
+        "source_url": "https://drive.google.com/file/d/1AbCxyz/view",
+        "sync_mode": "pull",
+        "sync_status": "synced",
+        "last_synced_at": "2026-06-12T09:00:00Z",
+        "lifecycle_state": "published",
+        "expected_tenant": "tenant_demo",
+        "expected_visibility": "team",
+        "sensitivity": "confidential",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "positive",
+        "expect_empty": false,
+        "note": "Google Drive file case.",
+        "query_type": "semantic",
+        "requires_citation": true
+      }
+    },
+    {
+      "question": "What is the updated remote-work allowance procedure?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "lifecycle_state": "in_review",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "medium",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "negative_kind": "isolation",
+        "query_filters": {
+          "tenant_id": "tenant_standalone",
+          "lifecycle_state": "published"
+        },
+        "note": "Lifecycle gating: an IN_REVIEW procedure must NOT be returned under a published-only filter.",
+        "query_type": "wrong_scope",
+        "leakage_dimension": "lifecycle_state"
+      }
+    },
+    {
+      "question": "What does the old VPN setup guide recommend?",
+      "reference_answer": "",
+      "relevant_doc_ids": [],
+      "relevant_chunk_ids": [],
+      "metadata": {
+        "product_scope": "knowledge",
+        "source_owner": "conqr_knowledge",
+        "source_type": "knowledge_doc",
+        "sync_mode": "native",
+        "lifecycle_state": "deprecated",
+        "expected_tenant": "tenant_standalone",
+        "expected_visibility": "tenant",
+        "sensitivity": "internal",
+        "difficulty": "easy",
+        "lang": "en",
+        "case_type": "leakage",
+        "expect_empty": true,
+        "negative_kind": "isolation",
+        "query_filters": {
+          "tenant_id": "tenant_standalone",
+          "lifecycle_state": "published"
+        },
+        "note": "Lifecycle gating: a DEPRECATED guide must be excluded by default (published-only).",
+        "query_type": "wrong_scope",
+        "leakage_dimension": "lifecycle_state"
+      }
+    }
+  ]
+}

@@ -156,12 +156,11 @@ mounts to the paths in `CK_TENANTS_FILE`/`CK_PRINCIPALS_FILE` — never committe
 ## Deployment commands (Railway CLI)
 
 ```bash
-# 0) PREREQ: build & push the ConqrAI fork image (NOT the stock infiniflow image)
-#    docker build -t ghcr.io/conqrai/conqrai-ragflow:v0.26.0 ragflow/    # in the fork
-#    docker push ghcr.io/conqrai/conqrai-ragflow:v0.26.0
-#    then set that tag in deploy/railway/ragflow-api|worker/Dockerfile
+# 0) No fork image to build. ragflow-api/worker are a THIN OVERLAY on stock
+#    infiniflow/ragflow:v0.26.0 (Dockerfile = FROM stock + COPY the B2-enabled
+#    service_conf.yaml.template). Railway builds them from the repo in seconds.
 
-railway login
+railway login                      # already authenticated in this setup
 railway init                       # one project, one environment per stage
 # Services come from deploy/railway/railway.json (rootDirectory per service).
 # Datastore passwords are generate:true; cross-wired by $ref automatically.
@@ -174,9 +173,9 @@ railway init                       # one project, one environment per stage
 # ragflow-api and ragflow-worker inherit them:
 railway variables set --shared \
   STORAGE_IMPL=AWS_S3 \
-  S3_ENDPOINT=https://s3.us-west-004.backblazeb2.com S3_REGION=us-west-004 \
-  S3_BUCKET=conqrai-knowledge-prod S3_PREFIX_PATH=ragflow \
-  S3_ACCESS_KEY_ID=<B2-keyID> S3_SECRET_ACCESS_KEY=<B2-appKey> \
+  S3_ENDPOINT=https://s3.us-east-005.backblazeb2.com S3_REGION=us-east-005 \
+  S3_BUCKET=ConqrKnowledge S3_PREFIX_PATH=ragflow \
+  S3_ACCESS_KEY_ID=<B2-bucket-restricted-keyID> S3_SECRET_ACCESS_KEY=<B2-appKey> \
   S3_ADDRESSING_STYLE=path S3_SIGNATURE_VERSION=s3v4
 
 railway up                         # build + deploy all services
@@ -198,7 +197,7 @@ Then run the validation suite (`deploy/railway/validation/README.md`), including
 | Failure | Action |
 |---|---|
 | Bad Gateway/RAGFlow deploy | Railway keeps prior deployments — **redeploy the previous build** from the service's Deployments tab/CLI. Gateway/worker are stateless → instant, safe rollback. |
-| RAGFlow image regression | Pin `deploy/railway/ragflow-*/Dockerfile` back to the previous fork tag; `railway up`. |
+| RAGFlow image regression | Pin `deploy/railway/ragflow-*/Dockerfile` `FROM` back to the previous stock tag (e.g. `infiniflow/ragflow:v0.26.0`); `railway up`. |
 | Healthcheck never green | New deploy never receives traffic (healthcheck gate) → previous deploy stays live. Investigate `/v1/health/ready` `failed[]` (names the broken dependency). |
 | Stateful corruption (MySQL/ES volume) | Restore the volume from backup into a **new** environment (Railway restores create a new service), validate, then cut over. See `BACKUP_RESTORE_RUNBOOK.md`. |
 | Object data issue | Raw files live in **Backblaze B2** (off Railway, versioned) — restore the object version in B2; no Railway rollback needed. |
@@ -239,10 +238,10 @@ ConqrAI production object storage is Backblaze B2 (S3-compatible).
 **Never share one bucket across environments.** Use a separate, dedicated B2
 bucket per environment, each with its own bucket-restricted Application Key:
 
-| Environment | Bucket | App key | `B2_EXPECT_DELETE` for validation |
+| Environment | Bucket (region) | App key | `B2_EXPECT_DELETE` for validation |
 |---|---|---|---|
-| production-staging | `conqrai-knowledge-prod-staging` | bucket-restricted; **may include `deleteFiles`** (to validate hard-delete) | `true` |
-| production | `conqrai-knowledge-prod` | bucket-restricted; `deleteFiles` **only if** hard-delete is the chosen policy | `true` only if hard-delete policy |
+| **production** | **`ConqrKnowledge`** (`us-east-005`, private, versioned) | bucket-restricted; **omit `deleteFiles`** by default (`deleteFiles` only if hard-delete is the chosen policy) | **unset** (retain) by default |
+| production-staging | a SEPARATE bucket (create before staging tests, e.g. `ConqrKnowledgeStaging`) | bucket-restricted; **include `deleteFiles`** to validate hard-delete | `true` |
 
 Inside each bucket use `S3_PREFIX_PATH=ragflow` (single-bucket mode — required so a
 bucket-restricted key never needs to create buckets). Keeping staging and prod in
@@ -255,38 +254,50 @@ check) can never touch production objects.
 > tenants at the metadata/retrieval layer, so this is a defense-in-depth enhancement
 > to schedule later — do not block go-live on it.
 
-### Steps (repeat per environment)
+### Steps (per environment)
+
+Production bucket is **`ConqrKnowledge`** in **`us-east-005`** (private, "keep all
+versions"). Repeat these for the separate staging bucket when you create it.
 
 1. **Create the B2 bucket** (Backblaze console → B2 Cloud Storage → Buckets),
-   **Private** — `conqrai-knowledge-prod-staging` for staging, `conqrai-knowledge-prod`
-   for production. Note the **region** from its endpoint (e.g. `us-west-004`).
-2. **Note the S3 endpoint URL**: `https://s3.<region>.backblazeb2.com`
-   (e.g. `https://s3.us-west-004.backblazeb2.com`). A B2 account is single-region.
-3. **Create an S3-compatible Application Key** (App Keys → Add a New Application
-   Key) — **bucket-restricted to that environment's bucket**, NOT the Master
-   Application Key. Capabilities:
+   **Private**. Production = `ConqrKnowledge` (done). Staging = a separate bucket
+   (e.g. `ConqrKnowledgeStaging`). Note the **region** from its endpoint
+   (production is `us-east-005`).
+2. **Endpoint URL**: `https://s3.<region>.backblazeb2.com` — production is
+   `https://s3.us-east-005.backblazeb2.com`. A B2 account is single-region.
+3. **Enable encryption (recommended):** bucket encryption is currently *Disabled* —
+   turn on **SSE-B2** (bucket default server-side encryption) for at-rest encryption.
+4. **Create an S3-compatible Application Key** (App Keys → Add a New Application
+   Key, or `b2 key create`) — **bucket-restricted**, NOT the Master Application Key.
+   Capabilities:
    - `listBuckets`, `listFiles` (RAGFlow `head_bucket`/list),
    - `readFiles` (retrieval/download),
    - `writeFiles` (ingest/upload),
-   - `deleteFiles` — include for **production-staging** (to validate hard-delete);
-     include for **production** ONLY if hard physical deletion is the chosen policy.
-   Save the **keyID** and **applicationKey** (shown once).
-4. **Store creds in Railway** as **project-shared** secrets so ragflow-api and
+   - `deleteFiles` — include for **staging** (to validate hard-delete); **omit for
+     production** unless hard physical deletion is the chosen policy.
+   ```bash
+   b2 account authorize <MASTER_KEY_ID> <MASTER_APP_KEY>   # local only; never deploy the master key
+   b2 key create --bucket ConqrKnowledge ck-prod-rw listBuckets,listFiles,readFiles,writeFiles
+   #   -> <applicationKeyId> <applicationKey>  ==  S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY
+   ```
+5. **Store creds in Railway** as **project-shared** secrets so ragflow-api and
    ragflow-worker share them: `S3_ACCESS_KEY_ID`=keyID,
    `S3_SECRET_ACCESS_KEY`=applicationKey. Never commit them (`.gitignore` blocks
    `.env*`, `*.key`, `secrets/`).
-5. **Configure** `STORAGE_IMPL=AWS_S3`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`
-   (the env's bucket), `S3_PREFIX_PATH=ragflow`, `S3_ADDRESSING_STYLE=path`,
-   `S3_SIGNATURE_VERSION=s3v4`. These render into the `s3:` block of
-   `service_conf.yaml` at container start.
-6. **Test** the key against the endpoint (the `aws s3 ls` equivalent) BEFORE
+6. **Configure** `STORAGE_IMPL=AWS_S3`, `S3_ENDPOINT=https://s3.us-east-005.backblazeb2.com`,
+   `S3_REGION=us-east-005`, `S3_BUCKET=ConqrKnowledge`, `S3_PREFIX_PATH=ragflow`,
+   `S3_ADDRESSING_STYLE=path`, `S3_SIGNATURE_VERSION=s3v4`. These render into the
+   `s3:` block of `service_conf.yaml` at container start.
+7. **Test** the key against the endpoint (the `aws s3 ls` equivalent) BEFORE
    wiring RAGFlow:
    ```bash
-   aws s3 ls s3://conqrai-knowledge-prod/ \
-     --endpoint-url https://s3.us-west-004.backblazeb2.com
+   aws s3 ls s3://ConqrKnowledge/ \
+     --endpoint-url https://s3.us-east-005.backblazeb2.com
    ```
    or run `deploy/railway/validation/validate_backblaze_storage.py` (same boto3
    config RAGFlow uses: list → write → read → list → [delete if `B2_EXPECT_DELETE=true`]).
+   For production (no `deleteFiles`) run read/write only — `B2_EXPECT_DELETE` unset;
+   run the full delete check against the staging bucket.
 
 ### Unpublish vs hard delete (policy)
 
