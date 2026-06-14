@@ -1,0 +1,94 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "_comment": "ConqrAI Knowledge OS — PRODUCTION split topology. source.repo = conqrai/ConqrKnowledge_RagFlow. BEFORE deploy: build & push the ConqrAI RAGFlow v0.26.0 fork image to ghcr.io/conqrai/conqrai-ragflow:v0.26.0 (referenced by deploy/railway/ragflow-api|worker/Dockerfile). Datastore secrets use generate:true (Railway-generated) + $ref; NO default passwords. Object storage is EXTERNAL Backblaze B2 (STORAGE_IMPL=AWS_S3) with SEPARATE buckets per env: set S3_* as Railway project-shared secrets so api+worker share them — NO minio service. Only knowledge-gateway is public.",
+  "services": {
+    "knowledge-gateway": {
+      "source": { "repo": "conqrai/ConqrKnowledge_RagFlow", "rootDirectory": "conqr_knowledge" },
+      "variables": {
+        "CK_ENV": "production",
+        "CK_TENANTS_FILE": "/secrets/tenants.json",
+        "CK_PRINCIPALS_FILE": "/secrets/principals.json",
+        "CK_CORS_ALLOW_ORIGINS": { "description": "Comma-separated ConqrAI app/admin origins (no wildcard)", "required": true },
+        "PORT": "8000"
+      },
+      "networking": { "port": 8000, "public": true }
+    },
+
+    "ragflow-api": {
+      "source": { "repo": "conqrai/ConqrKnowledge_RagFlow", "rootDirectory": "deploy/railway/ragflow-api" },
+      "variables": {
+        "MYSQL_HOST": { "$ref": "mysql" }, "MYSQL_PORT": "3306", "MYSQL_DBNAME": "rag_flow",
+        "MYSQL_USER": "root", "MYSQL_PASSWORD": { "$ref": "MYSQL_ROOT_PASSWORD" }, "MYSQL_MAX_PACKET": "1073741824",
+        "STORAGE_IMPL": "AWS_S3",
+        "S3_ENDPOINT": { "description": "Backblaze B2 S3 endpoint, https://s3.<region>.backblazeb2.com", "required": true },
+        "S3_REGION": { "description": "B2 account region, e.g. us-west-004", "required": true },
+        "S3_BUCKET": { "description": "B2 bucket, SEPARATE per env: conqrai-knowledge-prod-staging | conqrai-knowledge-prod (pre-created)", "required": true },
+        "S3_PREFIX_PATH": "ragflow",
+        "S3_ACCESS_KEY_ID": { "description": "B2 Application Key ID (bucket-restricted, NOT master)", "required": true },
+        "S3_SECRET_ACCESS_KEY": { "description": "B2 Application Key (secret)", "required": true },
+        "S3_ADDRESSING_STYLE": "path", "S3_SIGNATURE_VERSION": "s3v4",
+        "ES_HOST": { "$ref": "elasticsearch" }, "ES_USER": "elastic", "ELASTIC_PASSWORD": { "$ref": "ELASTIC_PASSWORD" },
+        "REDIS_HOST": { "$ref": "redis" }, "REDIS_PORT": "6379", "REDIS_PASSWORD": { "$ref": "REDIS_PASSWORD" },
+        "DOC_ENGINE": "elasticsearch", "DEVICE": "cpu", "API_PROXY_SCHEME": "python", "TZ": "UTC",
+        "MEM_LIMIT": "8073741824", "DOC_BULK_SIZE": "4", "EMBEDDING_BATCH_SIZE": "16",
+        "REGISTER_ENABLED": "0",
+        "RAGFLOW_DEPLOYMENT_MODE": "production", "RAGFLOW_DEV": "0",
+        "RAGFLOW_SECRET_KEY": { "description": ">=32 char app secret", "required": true, "generate": true },
+        "CORS_ALLOW_ORIGINS": { "description": "Required by prod overlay; set to gateway origin", "required": true }
+      },
+      "networking": { "port": 9380, "public": false }
+    },
+
+    "ragflow-worker": {
+      "source": { "repo": "conqrai/ConqrKnowledge_RagFlow", "rootDirectory": "deploy/railway/ragflow-worker" },
+      "variables": {
+        "MYSQL_HOST": { "$ref": "mysql" }, "MYSQL_PORT": "3306", "MYSQL_DBNAME": "rag_flow",
+        "MYSQL_USER": "root", "MYSQL_PASSWORD": { "$ref": "MYSQL_ROOT_PASSWORD" }, "MYSQL_MAX_PACKET": "1073741824",
+        "STORAGE_IMPL": "AWS_S3",
+        "S3_ENDPOINT": { "description": "Backblaze B2 S3 endpoint, https://s3.<region>.backblazeb2.com", "required": true },
+        "S3_REGION": { "description": "B2 account region, e.g. us-west-004", "required": true },
+        "S3_BUCKET": { "description": "B2 bucket, SEPARATE per env: conqrai-knowledge-prod-staging | conqrai-knowledge-prod (pre-created)", "required": true },
+        "S3_PREFIX_PATH": "ragflow",
+        "S3_ACCESS_KEY_ID": { "description": "B2 Application Key ID (bucket-restricted, NOT master)", "required": true },
+        "S3_SECRET_ACCESS_KEY": { "description": "B2 Application Key (secret)", "required": true },
+        "S3_ADDRESSING_STYLE": "path", "S3_SIGNATURE_VERSION": "s3v4",
+        "ES_HOST": { "$ref": "elasticsearch" }, "ES_USER": "elastic", "ELASTIC_PASSWORD": { "$ref": "ELASTIC_PASSWORD" },
+        "REDIS_HOST": { "$ref": "redis" }, "REDIS_PORT": "6379", "REDIS_PASSWORD": { "$ref": "REDIS_PASSWORD" },
+        "DOC_ENGINE": "elasticsearch", "DEVICE": "cpu", "TZ": "UTC", "MEM_LIMIT": "8073741824",
+        "RAGFLOW_DEPLOYMENT_MODE": "production", "RAGFLOW_DEV": "0",
+        "RAGFLOW_SECRET_KEY": { "$ref": "RAGFLOW_SECRET_KEY" },
+        "WS": "2"
+      },
+      "networking": { "public": false }
+    },
+
+    "elasticsearch": {
+      "source": { "repo": "conqrai/ConqrKnowledge_RagFlow", "rootDirectory": "deploy/railway/elasticsearch" },
+      "variables": {
+        "ELASTIC_PASSWORD": { "description": "Elasticsearch password", "required": true, "generate": true },
+        "RAILWAY_RUN_UID": "0"
+      },
+      "networking": { "port": 9200, "public": false },
+      "volumes": { "esdata": "/usr/share/elasticsearch/data" }
+    },
+
+    "mysql": {
+      "source": { "repo": "conqrai/ConqrKnowledge_RagFlow", "rootDirectory": "deploy/railway/mysql" },
+      "variables": {
+        "MYSQL_ROOT_PASSWORD": { "description": "MySQL root password", "required": true, "generate": true },
+        "MYSQL_DATABASE": "rag_flow"
+      },
+      "networking": { "port": 3306, "public": false },
+      "volumes": { "mysql_data": "/var/lib/mysql" }
+    },
+
+    "redis": {
+      "source": { "repo": "conqrai/ConqrKnowledge_RagFlow", "rootDirectory": "deploy/railway/redis" },
+      "variables": {
+        "REDIS_PASSWORD": { "description": "Redis password", "required": true, "generate": true }
+      },
+      "networking": { "port": 6379, "public": false },
+      "volumes": { "redis_data": "/data" }
+    }
+  }
+}

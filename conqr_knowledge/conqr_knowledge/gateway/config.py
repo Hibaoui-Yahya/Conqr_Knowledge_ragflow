@@ -21,17 +21,24 @@ class TenantRegistry:
     def __init__(self, targets: dict[str, RagflowTarget]):
         self._targets = dict(targets)
 
+    def __len__(self) -> int:  # used by main.py fail-fast
+        return len(self._targets)
+
     @classmethod
     def from_mapping(cls, mapping: dict) -> TenantRegistry:
         return cls({tid: RagflowTarget(**cfg) for tid, cfg in mapping.items()})
+
+    @classmethod
+    def from_file(cls, path: str) -> TenantRegistry:
+        with open(path, encoding="utf-8") as fh:
+            return cls.from_mapping(json.load(fh))
 
     @classmethod
     def from_env(cls, env_var: str = "CK_TENANTS_FILE") -> TenantRegistry:
         path = os.environ.get(env_var)
         if not path:
             return cls({})
-        with open(path, encoding="utf-8") as fh:
-            return cls.from_mapping(json.load(fh))
+        return cls.from_file(path)
 
     def get(self, tenant_id: str) -> RagflowTarget:
         target = self._targets.get(tenant_id)

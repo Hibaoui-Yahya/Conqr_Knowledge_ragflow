@@ -1,0 +1,9 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# TCP service — no HTTP healthcheck. Restart on failure; ragflow-api readiness
+# probe confirms DB reachability with credentials.
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

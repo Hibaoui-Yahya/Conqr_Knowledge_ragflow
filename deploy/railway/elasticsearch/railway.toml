@@ -1,0 +1,11 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# No HTTP healthcheckPath: with xpack.security.enabled=true, GET / returns 401
+# (Railway can't send credentials), so a path healthcheck would never go green.
+# Real readiness is asserted by ragflow-api's /v1/health/ready, which probes the
+# doc engine WITH credentials.
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

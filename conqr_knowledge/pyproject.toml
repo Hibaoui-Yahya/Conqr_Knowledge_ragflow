@@ -1,7 +1,7 @@
 [project]
 name = "conqr-knowledge"
-version = "0.2.0"
-description = "Conqr Knowledge — product layer (metadata contract + Knowledge Gateway) over the headless RAGFlow engine."
+version = "0.3.0"
+description = "Conqr Knowledge — product layer (metadata contract + Knowledge Gateway + MCP) over the headless RAGFlow engine."
 requires-python = ">=3.10"
 dependencies = [
     "pydantic>=2.6",
@@ -12,6 +12,9 @@ gateway = [
     "fastapi>=0.110",
     "uvicorn>=0.29",
     "httpx>=0.27",
+]
+mcp = [
+    "mcp>=1.2",
 ]
 dev = [
     "pytest>=8.0",

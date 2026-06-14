@@ -1,0 +1,9 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# No HTTP server in a worker -> no healthcheckPath (Railway healthchecks are
+# HTTP-only). Liveness is the process; failures trigger restart.
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

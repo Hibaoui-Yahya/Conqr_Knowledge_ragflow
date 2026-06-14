@@ -19,6 +19,20 @@ dist/
 scripts/eval_id_map.json
 ragflow/test/data/conqrai_eval/id_map.json
 
+# Secrets — NEVER commit. Gateway secret-ref files + any real env files.
+# (.env.production.example is a committed template; real .env.production is not.)
+**/tenants.json
+**/principals.json
+.env
+.env.*
+!.env.example
+!**/.env.production.example
+!**/.env.single-bucket-example
+**/secrets/
+*.secret
+*.pem
+*.key
+
 # OS
 Thumbs.db
 .DS_Store
